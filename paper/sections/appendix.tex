@@ -1,7 +1,9 @@
+\FloatBarrier
 \section{Experimental settings}
 \label{app:params}
+Table~\ref{tab:params} lists the parameters of the controlled simulator and the training budgets of the learners, and Table~\ref{tab:replay_params} those of the Bitcoin replay. All values are fixed before any test-set evaluation.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{Misspecification parameters. All other parameters are the reference values of Section~\ref{sec:model}.}
 \label{tab:params}
@@ -18,7 +20,7 @@ Jumps (control) & $\nu=5$, $s=2$ & -- \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{Bitcoin replay settings. Price unit: 100\,USD per BTC (one inventory unit is 0.01\,BTC); one step is 100\,ms. Calibrated values are fitted on 4--17 March 2024.}
 \label{tab:replay_params}
@@ -46,6 +48,7 @@ Hyperparameter selection & train 4--14 March, validate 15--17 March; 4 configura
 \end{tabular}
 \end{table}
 
+\FloatBarrier
 \section{Simulator validation}
 \label{app:validation}
 Table~\ref{tab:sanity} compares the closed-form CJ value $h(0,0)$ with the simulated mean objective of the CJ policy for several inventory-aversion levels. The simulated value is slightly higher than the continuous-time value because the discrete grid charges the running penalty only at grid points; the gap is at most 2\% and does not affect any comparison, since all policies are evaluated in the same simulator.
@@ -54,18 +57,20 @@ Table~\ref{tab:sanity} compares the closed-form CJ value $h(0,0)$ with the simul
 
 The DP oracle of Section~\ref{sec:dp} is validated the same way. Its computed value and the simulated mean objective of the DP policy (20{,}000 episodes) are 65.66 and 65.64 in the reference model, 65.66 and 65.61 with jumps, 61.68 and 61.65 under adverse selection, and 99.38 and 99.32 with mis-calibrated fills. With the signal they are 127.58 and $126.71\pm0.78$; the small shortfall comes from interpolating the policy between grid points in $Y$ during simulation. The DP oracle is therefore optimal to within simulation error, and every comparison with it in the main text uses the simulated value.
 
+\FloatBarrier
 \section{Full simulator results}
 \label{app:full}
 {\scriptsize\setlength{\tabcolsep}{4pt}
 \input{tables/full}}
 
+\FloatBarrier
 \section{Replay results for every fill rule and rebate}
 \label{app:replay}
 Table~\ref{tab:replay_full} reports the held-out objective (US cents per one-minute episode) of the model-based and heuristic baselines under the conservative trade-through rule and the optimistic at-the-price rule, for maker rebates from 0 to 1 basis point. ``Net of rebate'' variants move both quotes towards the mid by the rebate. PPO trained in the calibrated simulator was trained without a rebate and is therefore evaluated at 0\,bp only; PPO trained on replay was run at 0, 0.5 and 1\,bp under the trade-through rule and at 0\,bp under the at-the-price rule.
 
 One entry stands out: under the at-the-price rule with a 1\,bp rebate, the calibrated DP with signal, moved in by the rebate, earns 6.91\,USD per episode, fifteen times more than any other strategy. It quotes about 3.5\,USD from the mid, inside the 6.7\,USD per BTC that the rebate pays per fill, skews its quotes with the signal, and trades 90 times per episode. Under the at-the-price rule it is filled by every trade that prints at its price, which in a real book would require being at the front of the queue at that level. The number is therefore an artefact of the optimistic fill rule rather than an achievable profit, and it illustrates why we treat the trade-through rule as the main specification.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{Held-out replay, all fill rules and rebates.}
 \label{tab:replay_full}
@@ -73,6 +78,7 @@ One entry stands out: under the at-the-price rule with a 1\,bp rebate, the calib
 \input{tables/replay_full}
 \end{table}
 
+\FloatBarrier
 \section{Learning curves}
 \label{app:curves}
 Figure~\ref{fig:curves} shows the objective of PPO and SAC during training (two seeds each, evaluated on 2{,}000 common episodes) in the base model and with the alpha signal. The dotted line marks the $3\times10^5$-step SAC budget of the main grid.
@@ -84,5 +90,7 @@ Figure~\ref{fig:curves} shows the objective of PPO and SAC during training (two 
 \label{fig:curves}
 \end{figure}
 
+\FloatBarrier
 \section{Reproducibility}
 All code, configuration and evaluation scripts are available at \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
+\FloatBarrier

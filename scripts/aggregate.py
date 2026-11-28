@@ -4,6 +4,12 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+
+def fmt_pct(x):
+    s = f"{x:+.1f}"
+    return "$-$" + s[1:] if s.startswith("-") else s
+
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +67,15 @@ def main():
                 "mean_abs_q": float(np.mean([e["mean_abs_q"] for e in ev])), "n_seeds": n,
                 "best_seed": float(obj.max()), "worst_seed": float(obj.min()),
             }
+        files = sorted((ROOT / "results" / "runs").glob(f"sac_{name}_s[0-9]_1m.json"))
+        if files:
+            ev = [json.loads(f.read_text())["eval"] for f in files]
+            obj = np.array([e["objective"] for e in ev]); n = len(obj)
+            rows["SAC (1M steps)"] = {
+                "objective": float(obj.mean()), "ci95": float(stats.t.ppf(0.975, n - 1) * obj.std(ddof=1) / np.sqrt(n)) if n > 1 else float("nan"),
+                "pnl": float(np.mean([e["pnl"] for e in ev])), "pnl_std": float(np.mean([e["pnl_std"] for e in ev])),
+                "mean_abs_q": float(np.mean([e["mean_abs_q"] for e in ev])), "n_seeds": n,
+                "best_seed": float(obj.max()), "worst_seed": float(obj.min())}
         if name == "latency":
             files = sorted((ROOT / "results" / "runs").glob("ppo_latency_obs_s[0-9].json"))
             obj = np.array([json.loads(f.read_text())["eval"]["objective"] for f in files])
@@ -106,7 +121,7 @@ def latex_table():
         return rows.get(key)
     spec = [("Closed-form CJ", "CJ (closed form)"), ("Avellaneda--Stoikov (tuned $\\gamma$)", "AS"),
             ("Fixed depth $1/\\kappa$", "Fixed depth 1/kappa"), ("Hand-crafted correction$^a$", "corr"),
-            ("PPO (10 seeds)", "PPO"), ("SAC (5 seeds)", "SAC"), ("PPO, sees pending quotes", "PPO (sees pending quotes)"),
+            ("PPO (10 seeds)", "PPO"), ("SAC, $3\\times10^5$ steps (5 seeds)", "SAC"), ("SAC, $10^6$ steps (5 seeds)", "SAC (1M steps)"), ("PPO, sees pending quotes", "PPO (sees pending quotes)"),
             ("Exact optimum (DP oracle)", "DP optimum (oracle)")]
     L = ["\\begin{tabular}{l" + "r" * len(cols) + "}", "\\toprule",
          "Misspecification & " + " & ".join(head[c] for c in cols) + " \\\\", "\\midrule"]
@@ -114,7 +129,7 @@ def latex_table():
         cells = []
         for c in cols:
             r = row_of(table[c], key)
-            cells.append("--" if r is None else f"{r['objective']:.2f} \\scriptsize{{({r['vs_cj_pct']:+.1f}\\%)}}")
+            cells.append("--" if r is None else f"{r['objective']:.2f} \\scriptsize{{({fmt_pct(r['vs_cj_pct'])}\\%)}}")
         if all(x == "--" for x in cells):
             continue
         L.append(lab + " & " + " & ".join(cells) + " \\\\")
