@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Rebate 0 bp} & \multicolumn{2}{c}{Rebate 0.5 bp} & \multicolumn{2}{c}{Rebate 1 bp} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Policy & Objective & Fills & Objective & Fills & Objective & Fills \\
+\midrule
+Calibrated CJ & $-$22.7 $\pm$ 1.6 & 5.9 & $-$3.1 $\pm$ 1.5 & 5.9 & $16.5$ $\pm$ 1.6 & 5.9 \\
+\quad quotes moved in by the rebate & -- & -- & $-$16.8 $\pm$ 1.6 & 13.4 & $37.6$ $\pm$ 2.3 & 35.2 \\
+Calibrated DP with signal & $-$22.4 $\pm$ 1.7 & 5.2 & $-$5.3 $\pm$ 1.5 & 5.2 & $11.7$ $\pm$ 1.6 & 5.2 \\
+\quad quotes moved in by the rebate & -- & -- & $-$14.8 $\pm$ 1.6 & 10.2 & $27.2$ $\pm$ 2.0 & 19.2 \\
+Empirical DP (measured fills and markouts) & $-$251.7 $\pm$ 10.5 & 30.0 & $-$165.3 $\pm$ 10.8 & 33.5 & $-$53.2 $\pm$ 10.9 & 39.9 \\
+Fixed depth, tuned on training days & $-$0.3 $\pm$ 1.2 & 0.6 & $1.7$ $\pm$ 1.2 & 0.6 & $32.5$ $\pm$ 4.7 & 19.9 \\
+PPO trained in calibrated simulator$^b$ & $-$10.3 $\pm$ 2.1 & 2.9 & -- & -- & -- & -- \\
+PPO trained on replay & $-$5.2 $\pm$ 0.7 & 1.8 & $0.1$ $\pm$ 1.4 & 2.1 & $8.8$ $\pm$ 2.3 & 2.9 \\
+\bottomrule
+\end{tabular}

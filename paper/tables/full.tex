@@ -1,0 +1,62 @@
+\begin{longtable}{lrrrrc}
+\caption{Full simulator results: objective with 95\% interval (over evaluation episodes for deterministic baselines, over seeds for RL), mean terminal PnL, its standard deviation across episodes, and mean absolute inventory.}\label{tab:full}\\
+\toprule
+Policy & Objective (95\% CI) & PnL & PnL sd & Mean $|q|$ & Seeds \\
+\midrule\endfirsthead
+\caption[]{(continued)}\\
+\toprule
+Policy & Objective (95\% CI) & PnL & PnL sd & Mean $|q|$ & Seeds \\
+\midrule\endhead
+\multicolumn{6}{l}{\emph{No misspecification}} \\
+\quad CJ (closed form) & 65.59 $\pm$ 0.09 & 67.18 & 6.84 & 1.35 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 65.03 $\pm$ 0.10 & 66.86 & 6.93 & 1.35 & -- \\
+\quad Fixed depth $1/\kappa$ & 48.83 $\pm$ 0.35 & 68.49 & 13.55 & 4.65 & -- \\
+\quad DP optimum (oracle) & 65.64 $\pm$ 0.09 & 67.24 & 6.77 & 1.36 & -- \\
+\quad PPO & 65.33 $\pm$ 0.15 & 66.94 & 6.80 & 1.37 & 10 \\
+\quad SAC & 61.12 $\pm$ 1.60 & 63.14 & 7.35 & 1.52 & 5 \\
+\quad SAC (1M steps) & 64.78 $\pm$ 0.37 & 66.41 & 6.94 & 1.37 & 5 \\
+\multicolumn{6}{l}{\emph{Jumps (control)}} \\
+\quad CJ (closed form) & 65.56 $\pm$ 0.14 & 67.15 & 10.39 & 1.36 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 65.03 $\pm$ 0.15 & 66.85 & 10.75 & 1.35 & -- \\
+\quad Fixed depth $1/\kappa$ & 48.96 $\pm$ 0.51 & 68.56 & 30.54 & 4.65 & -- \\
+\quad DP optimum (oracle) & 65.61 $\pm$ 0.14 & 67.22 & 10.39 & 1.37 & -- \\
+\quad PPO & 65.17 $\pm$ 0.14 & 66.85 & 10.68 & 1.40 & 10 \\
+\quad SAC & 55.24 $\pm$ 4.37 & 59.73 & 15.72 & 2.29 & 5 \\
+\quad SAC (1M steps) & 63.82 $\pm$ 0.83 & 65.66 & 11.07 & 1.45 & 5 \\
+\multicolumn{6}{l}{\emph{Latency}} \\
+\quad CJ (closed form) & 64.09 $\pm$ 0.10 & 65.94 & 6.94 & 1.46 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 63.27 $\pm$ 0.10 & 65.34 & 6.99 & 1.47 & -- \\
+\quad Fixed depth $1/\kappa$ & 48.35 $\pm$ 0.34 & 67.47 & 13.40 & 4.55 & -- \\
+\quad PPO & 63.71 $\pm$ 0.22 & 65.91 & 7.22 & 1.60 & 10 \\
+\quad SAC & 35.01 $\pm$ 11.64 & 39.38 & 8.79 & 2.16 & 5 \\
+\quad SAC (1M steps) & 54.91 $\pm$ 4.13 & 56.70 & 7.31 & 1.43 & 5 \\
+\quad PPO (sees pending quotes) & 63.22 $\pm$ 0.31 & 65.33 & 7.31 & 1.56 & 10 \\
+\multicolumn{6}{l}{\emph{Mis-calibrated fills}} \\
+\quad CJ (closed form) & 93.31 $\pm$ 0.11 & 95.36 & 7.68 & 1.55 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 92.45 $\pm$ 0.11 & 94.78 & 7.76 & 1.54 & -- \\
+\quad Fixed depth $1/\kappa$ & 72.55 $\pm$ 0.39 & 95.60 & 14.66 & 5.08 & -- \\
+\quad CJ oracle (true $\kappa$) & 99.29 $\pm$ 0.13 & 101.23 & 9.61 & 1.50 & -- \\
+\quad DP optimum (oracle) & 99.32 $\pm$ 0.13 & 101.29 & 9.50 & 1.51 & -- \\
+\quad PPO & 98.90 $\pm$ 0.12 & 100.95 & 9.74 & 1.54 & 10 \\
+\quad SAC & 92.32 $\pm$ 1.89 & 95.65 & 10.72 & 2.00 & 5 \\
+\quad SAC (1M steps) & 98.29 $\pm$ 0.21 & 100.24 & 9.67 & 1.50 & 5 \\
+\multicolumn{6}{l}{\emph{Adverse selection}} \\
+\quad CJ (closed form) & 61.56 $\pm$ 0.09 & 63.15 & 6.65 & 1.35 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 60.60 $\pm$ 0.10 & 62.44 & 6.78 & 1.35 & -- \\
+\quad Fixed depth $1/\kappa$ & 41.37 $\pm$ 0.39 & 61.03 & 14.21 & 4.65 & -- \\
+\quad DP optimum (oracle) & 61.65 $\pm$ 0.09 & 63.19 & 6.68 & 1.35 & -- \\
+\quad CJ + impact widening & 61.02 $\pm$ 0.10 & 62.65 & 7.11 & 1.38 & -- \\
+\quad PPO & 61.34 $\pm$ 0.08 & 62.81 & 6.68 & 1.31 & 10 \\
+\quad SAC & 57.17 $\pm$ 2.69 & 59.72 & 7.55 & 1.71 & 5 \\
+\quad SAC (1M steps) & 61.01 $\pm$ 0.22 & 62.43 & 6.70 & 1.28 & 5 \\
+\multicolumn{6}{l}{\emph{Alpha signal}} \\
+\quad CJ (closed form) & 65.68 $\pm$ 0.16 & 67.26 & 11.34 & 1.35 & -- \\
+\quad A-S (tuned, $\gamma$=0.05) & 65.10 $\pm$ 0.17 & 66.90 & 12.04 & 1.35 & -- \\
+\quad Fixed depth $1/\kappa$ & 49.59 $\pm$ 0.78 & 69.00 & 52.40 & 4.63 & -- \\
+\quad DP optimum (oracle) & 126.71 $\pm$ 0.78 & 164.03 & 77.36 & 6.90 & -- \\
+\quad CJ + signal skew & 85.90 $\pm$ 0.89 & 176.59 & 91.18 & 11.55 & -- \\
+\quad PPO & 121.65 $\pm$ 0.81 & 159.26 & 76.03 & 6.99 & 10 \\
+\quad SAC & 105.20 $\pm$ 1.78 & 133.23 & 65.47 & 5.79 & 5 \\
+\quad SAC (1M steps) & 116.34 $\pm$ 1.50 & 149.68 & 71.16 & 6.52 & 5 \\
+\bottomrule
+\end{longtable}

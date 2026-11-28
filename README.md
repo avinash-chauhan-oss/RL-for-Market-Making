@@ -1,94 +1,85 @@
-# Reinforcement Learning for Market Making
+# When Does Deep Reinforcement Learning Beat Closed-Form Market Making?
 
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/Framework-PyTorch-EE4C2C.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Completed-success.svg)]()
+Code, results and paper source for the preprint
+**"When Does Deep Reinforcement Learning Beat Closed-Form Market Making? Misspecification, Competition, and a Bitcoin Replay"**
+by Avinash Chauhan (IISER Thiruvananthapuram). The compiled paper is [`paper/main.pdf`](paper/main.pdf).
 
-A comparative study of deep reinforcement learning agents (PPO and SAC) versus the classical Avellaneda-Stoikov analytical benchmark for automated market making in simulated Limit Order Book environments.
+## What the paper does
 
----
+1. **Controlled misspecification.** Starting from the Cartea–Jaimungal market-making model (optimal quotes in closed form), we compute the exact optimum of the simulator by dynamic programming and break one assumption at a time: an alpha signal, adverse selection, latency, a mis-calibrated fill rate, and jumps (negative control). PPO (10 seeds) and SAC (5 seeds) are compared with the closed form, a tuned Avellaneda–Stoikov strategy, hand-crafted corrections and the DP oracle.
+2. **Competing market makers.** Self-play PPO makers compete for the same order flow; best-response training measures how exploitable the learned outcome is.
+3. **Bitcoin replay.** Binance BTCUSDT perpetual futures, 4–30 March 2024, 100 ms bars, trade-through fills. Everything is fitted on training days and evaluated on held-out days.
 
-## Overview
+## Layout
 
-Market making is the practice of simultaneously quoting bid and ask prices to provide liquidity while profiting from the spread. Classical approaches (Avellaneda-Stoikov, 2008) rely on analytical solutions that make strong assumptions about market structure. This project investigates whether **model-free deep RL agents** can learn superior quoting strategies by interacting directly with simulated market environments.
+| Path | Contents |
+| --- | --- |
+| `mmrl/env.py` | Vectorised single-maker simulator (Stable-Baselines3 `VecEnv`) with all misspecifications |
+| `mmrl/baselines.py` | Closed-form CJ, Avellaneda–Stoikov, fixed depth, signal-skew and impact-widening corrections |
+| `mmrl/dp.py` | Exact discrete-time dynamic-programming optimum (DP oracle) |
+| `mmrl/multi.py` | Competing-market-makers environment |
+| `mmrl/replay.py`, `mmrl/calibrate.py`, `mmrl/dp_empirical.py` | Historical replay, model calibration, empirical-fill DP baseline |
+| `mmrl/presets.py` | The experimental settings |
+| `scripts/` | Training, evaluation, aggregation, figures and tables (one entry point per experiment, see below) |
+| `results/` | All evaluation results (JSON) and trained models (`.zip`) used in the paper |
+| `paper/` | LaTeX source, figures and tables |
 
-**Core question:** *Can PPO and SAC agents autonomously discover bid-ask quoting policies that outperform the AS analytical benchmark across varying market regimes?*
+## Setup
 
----
-
-## Methodology
-
-### Algorithms Implemented
-
-| Algorithm | Type | Key Characteristic |
-|-----------|------|--------------------|
-| **SAC** (Soft Actor-Critic) | Off-policy | Maximum entropy framework; robust to reward shaping |
-| **PPO** (Proximal Policy Optimization) | On-policy | Clipped objective; stable training dynamics |
-| **Avellaneda-Stoikov** | Analytical Benchmark | Closed-form solution under GBM assumption |
-
-### Market Environments
-
-Three simulated LOB environments of increasing complexity:
-
-1. **Brownian Motion** — Standard GBM mid-price dynamics (baseline)
-2. **Jump-Diffusion** — Poisson-distributed price jumps for stress testing
-3. **Toxic Order Flow** — Adverse selection pressure from informed traders
-
-### Reward Design
-
-The inventory-adjusted reward function penalizes holding risk:
-
-$$r_t = \Delta \text{PnL}_t - \phi \cdot q_t^2$$
-
-where $q_t$ is the inventory position and $\phi$ is the risk-aversion coefficient.
-
----
-
-## Results
-
-| Environment | SAC PnL | PPO PnL | AS Benchmark |
-|-------------|---------|---------|--------------|
-| Brownian Motion | ✅ Outperforms | ≈ Matches | Baseline |
-| Jump-Diffusion | ✅ Outperforms | ⚠️ Mixed | Baseline |
-| Toxic Flow | ✅ Outperforms | ❌ Underperforms | Baseline |
-
-SAC's maximum entropy objective proved significantly more robust to non-stationary market regimes.
-
----
-
-## Tech Stack
-
-| Component | Tool |
-|-----------|------|
-| RL Algorithms | PyTorch (custom implementations) |
-| Environment | Custom `gym`-compatible LOB simulator |
-| Numerical Computing | NumPy, SciPy |
-| Visualization | Matplotlib, Seaborn |
-
----
-
-## Repository Structure
-
-```
-RL-for-Market-Making/
-├── environments/       # Custom LOB gym environments
-├── agents/             # SAC and PPO implementations
-├── notebooks/          # Experiment notebooks and result analysis
-├── results/            # Saved model weights and performance logs
-└── README.md
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
----
+Everything runs on CPU. One 5M-step PPO run in the simulator takes 2–3 minutes on one core.
 
-## Background
+## Reproducing the results
 
-This project builds upon:
-- Avellaneda, M., & Stoikov, S. (2008). *High-frequency trading in a limit order book.* Quantitative Finance, 8(3), 217–224.
-- Haarnoja et al. (2018). *Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor.*
+Simulator study (main grid, extra settings, sweeps, SAC):
+```bash
+scripts/run_grid.sh ppo 5000000 "base signal jumps adverse latency kappa_mis" 10
+scripts/run_grid.sh ppo 5000000 "latency_obs randomized" 10
+SEEDS=3 scripts/run_sweep.sh
+scripts/run_grid.sh sac 300000 "base signal jumps adverse latency kappa_mis" 5
+python scripts/aggregate.py && python scripts/aggregate.py --latex
+python scripts/transfer.py
+python scripts/sanity_table.py
+python scripts/figures.py
+```
 
----
+Competing market makers:
+```bash
+scripts/run_multi.sh
+python scripts/marl_analysis.py
+```
 
-## Author
+Bitcoin replay (downloads public data from data.binance.vision, about 0.5 GB of bars):
+```bash
+BAR_MS=100 python scripts/data_pipeline.py 2024-03-04 2024-03-30
+python scripts/replay_baselines.py
+scripts/queue_replayhp.sh      # hyperparameter selection on the validation days
+scripts/queue_replay.sh        # PPO on replay (5 seeds per rebate) and sim-to-real PPO
+python scripts/replay_table.py && python scripts/replay_figures.py && python scripts/appendix_tables.py
+```
 
-**Avinash Chauhan** — BS-MS Mathematics, IISER Thiruvananthapuram
+Paper:
+```bash
+cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+All scripts skip runs whose result file already exists, so they can be interrupted and restarted (`scripts/resume_all.sh` restarts any unfinished queue).
+
+## Citation
+
+```bibtex
+@misc{chauhan2026rlmm,
+  author = {Chauhan, Avinash},
+  title  = {When Does Deep Reinforcement Learning Beat Closed-Form Market Making? Misspecification, Competition, and a Bitcoin Replay},
+  year   = {2026},
+  note   = {Preprint}
+}
+```
+
+## License
+
+MIT, see `LICENSE`.

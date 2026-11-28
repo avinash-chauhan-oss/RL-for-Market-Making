@@ -1,0 +1,26 @@
+\section{Introduction}
+
+A market maker continuously posts buy (bid) and sell (ask) limit orders, earning the spread when incoming market orders hit its quotes while bearing the risk of the inventory it accumulates. Since \citet{ho1981} and \citet{avellaneda2008}, the problem has been studied as stochastic optimal control, and under the standard assumptions (Brownian midprice, Poisson market-order arrivals, exponential fill probabilities) the optimal quotes are available in closed form \citep{gueant2013,cartea2015}.
+
+Deep reinforcement learning (RL) is an attractive alternative because it requires no model: a policy is learned directly from interaction. A growing literature trains RL market makers and reports that they outperform classical benchmark strategies, most often the Avellaneda--Stoikov (A-S) strategy \citep{spooner2018,falces2022,gasperov2021signals,sadighian2019}. Such comparisons are hard to interpret, for two reasons. First, outside the model in which it is derived, A-S is not optimal, so beating it may mean either that RL exploits structure the model ignores, or simply that the benchmark was mis-specified, mis-calibrated, or incorrectly implemented (seemingly minor errors, such as passing normalised state features into an analytical quote formula, severely degrade closed-form baselines). Second, inside the model, the optimal policy is known, so the meaningful question is how close RL gets to it, not whether it ``beats'' an approximation of it.
+
+This paper separates these effects with a controlled design. We start from the Cartea--Jaimungal (CJ) market-making model, for which the optimal value function and quotes are known exactly \citep{cartea2015}, verify that our simulator reproduces the closed-form value, and confirm that RL recovers the optimum when the model is correct. We then break exactly one assumption at a time, keeping all other parameters fixed, and ask whether a model-free RL agent can beat the closed-form strategy that still believes the original model:
+\begin{enumerate}
+  \item an observable short-term \emph{alpha signal} that predicts midprice drift;
+  \item \emph{adverse selection}, where each fill moves the price against the market maker;
+  \item order-submission \emph{latency};
+  \item a \emph{mis-calibrated} fill-probability decay;
+  \item mean-zero \emph{price jumps}, a negative control under which the closed form remains optimal for the risk-neutral running-penalty criterion.
+\end{enumerate}
+
+We then relax two assumptions that a single-agent model cannot represent. First, real books have several liquidity providers, so we let PPO makers compete for the same order flow and ask whether they settle on competitive or collusive spreads, and whether the closed-form strategy survives among them. Second, we take the comparison to historical Bitcoin perpetual futures data, fitting every model and agent on training days and testing on held-out days under a conservative fill rule.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A controlled benchmark that isolates individual model misspecifications, anchored by the exact optimal policy computed by dynamic programming and by the hand-crafted corrections a practitioner would make. Over 10 seeds per setting, PPO \citep{schulman2017ppo} captures about 92\% of the attainable gain when the misspecification changes the optimal policy qualitatively (an alpha signal, a mis-estimated fill rate), beats the hand-crafted corrections, and gives no gain when the attainable improvement is smaller than its own approximation error (adverse selection, latency, jumps). SAC \citep{haarnoja2018sac} confirms the large-gain results.
+  \item A simple, checkable criterion for when RL is worth using: compare the value of the optimal policy in the true model with that of the closed form, before training any agent.
+  \item Evidence that RL trades model risk for training-distribution risk: agents trained in one market lose up to 26\% against the closed form in another, and domain randomisation does not remove this.
+  \item A competing-market-maker study in which self-play PPO converges to near-competitive spreads, ten times tighter than the monopoly quotes, while the closed-form strategy is undercut to zero profit. The learned outcome is exploitable: a single maker can raise everyone's profit by widening its quotes.
+  \item A held-out replay study on Binance BTCUSDT perpetuals at 100\,ms resolution. Fills are clustered in volatile periods, so a dynamic program built on the measured fill and markout curves predicts a profit and loses ten times more than the closed form; RL trained on the replay avoids these losses but does not beat a tuned fixed depth, and profitability is decided by the maker rebate.
+  \item An open-source, vectorised codebase in which a 5-million-step PPO run takes a few minutes on a CPU, with all seeds, configurations and the data pipeline released.
+\end{itemize}
