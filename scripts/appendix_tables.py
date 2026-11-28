@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]; T = ROOT / "paper" / "tables"
 tab = json.loads((ROOT / "results" / "main_table.json").read_text())
 names = {"base": "No misspecification", "signal": "Alpha signal", "jumps": "Jumps (control)", "adverse": "Adverse selection",
          "latency": "Latency", "kappa_mis": "Mis-calibrated fills"}
-L = ["\\begin{longtable}{lrrrrc}", "\\caption{Full simulator results: objective with 95\\% interval (over evaluation episodes for deterministic baselines, over seeds for RL), mean terminal PnL, its standard deviation across episodes, and mean absolute inventory.}\\label{tab:full}\\\\", "\\toprule", "Policy & Objective (95\\% CI) & PnL & PnL sd & Mean $|q|$ & Seeds \\\\", "\\midrule\\endhead"]
+L = ["\\begin{longtable}{lrrrrc}", "\\caption{Full simulator results: objective with 95\\% interval (over evaluation episodes for deterministic baselines, over seeds for RL), mean terminal PnL, its standard deviation across episodes, and mean absolute inventory.}\\label{tab:full}\\\\", "\\toprule", "Policy & Objective (95\\% CI) & PnL & PnL sd & Mean $|q|$ & Seeds \\\\", "\\midrule\\endfirsthead", "\\caption[]{(continued)}\\\\", "\\toprule", "Policy & Objective (95\\% CI) & PnL & PnL sd & Mean $|q|$ & Seeds \\\\", "\\midrule\\endhead"]
 for k in ["base", "jumps", "latency", "kappa_mis", "adverse", "signal"]:
     L.append(f"\\multicolumn{{6}}{{l}}{{\\emph{{{names[k]}}}}} \\\\")
     for b, r in tab[k].items():

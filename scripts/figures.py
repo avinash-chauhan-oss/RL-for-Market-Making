@@ -22,7 +22,7 @@ from mmrl.evaluate import rollout, summarise  # noqa: E402
 
 FIG = ROOT / "paper" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
-C = {"PPO": "#257de0", "SAC": "#f47230", "model": "#00b894", "AS": "#8a8a8a", "CJ": "#222222"}
+C = {"PPO": "#257de0", "SAC": "#f47230", "SAC1M": "#b5470f", "model": "#00b894", "AS": "#8a8a8a", "CJ": "#222222"}
 plt.rcParams.update({
     "font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "axes.grid": True, "grid.color": "#e6e6e6",
@@ -37,9 +37,9 @@ def main_figure():
     order = ["base", "jumps", "latency", "kappa_mis", "adverse", "signal"]
     order = [o for o in order if o in table]
     fig, ax = plt.subplots(figsize=(6.0, 3.2))
-    series = [("A-S (tuned)", "AS", "s"), ("Hand-crafted CJ correction", "model", "D"), ("PPO", "PPO", "o"), ("SAC", "SAC", "^"),
+    series = [("A-S (tuned)", "AS", "s"), ("Hand-crafted CJ correction", "model", "D"), ("PPO", "PPO", "o"), ("SAC (300k steps)", "SAC", "^"), ("SAC (1M steps)", "SAC1M", "v"),
               ("Exact optimum (DP oracle)", "DP", "o")]
-    offsets = [-0.27, -0.09, 0.09, 0.27, 0.09]  # the oracle sits on the PPO row as an open ring
+    offsets = [-0.3, -0.15, 0.0, 0.15, 0.3, 0.0]  # the oracle sits on the PPO row as an open ring
     for (lab, key, mk), off in zip(series, offsets):
         xs, ys, es = [], [], []
         for i, name in enumerate(order):
@@ -55,6 +55,10 @@ def main_figure():
                 if not cands:
                     continue
                 r = rows[cands[0]]
+            elif key == "SAC1M":
+                if "SAC (1M steps)" not in rows:
+                    continue
+                r = rows["SAC (1M steps)"]
             else:
                 if key not in rows:
                     continue
@@ -161,7 +165,7 @@ def sweep_figure():
         groups[("kappa_mis", "kappa")][1.5] = base_objs
     from mmrl.dp import DPPolicy
     titles = {"adverse_impact": "Adverse impact $\\varepsilon$", "latency": "Latency $\\ell$ (steps)",
-              "signal_beta": "Signal strength $\\beta$", "kappa": "True fill decay $\\kappa'$ (model: 1.5)"}
+              "signal_beta": "Signal strength $\\beta$", "kappa": "True fill decay $\\kappa'$"}
     keys = [k for k in [("adverse", "adverse_impact"), ("latency", "latency"), ("signal", "signal_beta"), ("kappa_mis", "kappa")] if k in groups]
     fig, axes = plt.subplots(1, len(keys), figsize=(7.0, 2.2))
     import dataclasses

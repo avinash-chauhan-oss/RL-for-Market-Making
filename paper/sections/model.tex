@@ -12,7 +12,7 @@ The agent maximises the Cartea--Jaimungal criterion \citep{cartea2015}
 where $\phi$ penalises holding inventory and $\alpha$ penalises terminal inventory. The per-step RL reward is the corresponding increment, $r_t = W_{t+\Delta t}-W_t - \phi\, q_{t+\Delta t}^2\Delta t$, with $-\alpha q_T^2$ added at the final step, so the undiscounted return equals the objective exactly.
 
 \subsection{Closed-form optimum}
-In continuous time, the value function is $W + h(t,q)$ with $h(t,q) = \kappa^{-1}\log\omega_q(t)$, $\omega(t) = e^{\mathbf{A}(T-t)}\mathbf{z}$, where $\mathbf{A}$ is tridiagonal with $\mathbf{A}_{q,q} = -\phi\kappa q^2$ and off-diagonal entries $\lambda e^{-1}$, and $\mathbf{z}_q = e^{-\alpha\kappa q^2}$ \citep[Sec.~10.2]{cartea2015}. The optimal depths are
+In continuous time, the value function is $W + h(t,q)$ with $h(t,q) = \kappa^{-1}\log\omega_q(t)$, $\omega(t) = e^{\mathbf{A}(T-t)}\mathbf{z}$, where $\mathbf{A}$ is tridiagonal with $\mathbf{A}_{q,q} = -\phi\kappa q^2$ and off-diagonal entries $\lambda e^{-1}$, and $\mathbf{z}_q = e^{-\alpha\kappa q^2}$ \citep[Ch.~10]{cartea2015}. The optimal depths are
 \begin{equation}
   \delta^{b*}(t,q) = \tfrac{1}{\kappa} + h(t,q) - h(t,q+1), \qquad
   \delta^{a*}(t,q) = \tfrac{1}{\kappa} + h(t,q) - h(t,q-1).
