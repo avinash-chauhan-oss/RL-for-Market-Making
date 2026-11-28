@@ -1,0 +1,1 @@
+{"args": {"algo": "sac", "preset": "signal", "seed": 0, "steps": 1000000, "every": 50000}, "curve": [[64, 20.39317271863564]]}

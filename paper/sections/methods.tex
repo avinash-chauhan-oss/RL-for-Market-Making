@@ -1,0 +1,23 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Baselines}
+\label{sec:baselines}
+\begin{description}
+  \item[CJ (closed form).] Equation~\eqref{eq:cj} with reference parameters.
+  \item[A-S (tuned).] The \citet{avellaneda2008} quotes, computed in raw (unnormalised) units with remaining horizon $\tau=T-t$:
+  \[
+  \delta^{b,a}_t = \tfrac12\Big(\gamma\sigma^2\tau + \tfrac{2}{\gamma}\log\big(1+\tfrac{\gamma}{\kappa}\big)\Big) \pm q_t\,\gamma\sigma^2\tau ,
+  \]
+  with $+$ for the bid and $-$ for the ask, clipped to $[0,\delta_{\max}]$, and with $\kappa$ the reference value. The risk aversion $\gamma$ is chosen from $\{0.01,0.02,0.05,0.1,0.2,0.5\}$ to maximise the objective in each setting, on episodes disjoint from the evaluation episodes.
+  \item[Fixed depth.] Symmetric depth $1/\kappa$, the risk-neutral optimum without inventory aversion.
+  \item[CJ + signal skew.] For the alpha-signal setting, both CJ quotes are shifted by the expected remaining price move, $\E[S_T - S_t\mid Y_t] = \beta Y_t(1-e^{-\theta(T-t)})/\theta$.
+  \item[CJ + impact widening.] For the adverse-selection setting, both CJ depths are widened by the known impact $\varepsilon$.
+  \item[CJ oracle.] For the mis-calibration setting, CJ computed with the true $\kappa'$. This is the optimum of the modified model and therefore an upper reference rather than a competitor.
+\end{description}
+
+\subsection{Reinforcement learning agents}
+The observation is $(q_t/\bar q,\ 2t/T-1,\ Y_t/\mathrm{sd}(Y))$, where the signal coordinate is identically zero when no signal is present, so all settings share one network input. Actions in $[-1,1]^2$ are mapped linearly to depths in $[0,4]$. We train PPO \citep{schulman2017ppo} and SAC \citep{haarnoja2018sac} using Stable-Baselines3 \citep{raffin2021sb3} on 64 parallel trajectories, with reward normalisation (no observation normalisation is needed). PPO uses $5\times10^6$ environment steps, rollouts of one full episode per trajectory, $\gamma=1$, GAE $\lambda=0.95$, a $[64,64]$ MLP and initial log-standard-deviation $-1$. SAC uses $3\times10^5$ steps, a $[256,256]$ MLP, $\gamma=0.999$ and batch size 512. Hyperparameters were fixed on the reference model and not tuned per setting. Full settings are in the code release.
+
+\subsection{Evaluation protocol}
+Each trained policy is evaluated deterministically on the same 20{,}000 episodes, generated from a fixed seed that is never used in training; baselines see the identical random numbers (arrivals, fill draws and price shocks), which removes most between-policy noise. For RL we train 10 independent seeds per setting and report the mean objective across seeds with a 95\% $t$-interval, which captures training variability \citep{agarwal2021precipice}; for deterministic baselines we report the 95\% interval over evaluation episodes. We also report terminal PnL, its standard deviation across episodes, and the mean absolute inventory.
