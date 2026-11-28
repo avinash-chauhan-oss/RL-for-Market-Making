@@ -1,0 +1,49 @@
+\section{Results in the controlled simulator}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Expected objective \eqref{eq:objective} on 20{,}000 common evaluation episodes; in parentheses, the change relative to the closed-form CJ strategy that assumes the reference model. RL rows are means over independently trained seeds. ``--'' marks a baseline that does not apply (the DP oracle is not defined under latency, because the state then includes the pending quotes). $^a$Signal skew (signal), impact widening (adverse selection), and CJ with the true $\kappa'$ (fill decay; an oracle, not a competitor). 95\% intervals are in Appendix~\ref{app:full}.}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/main_results.pdf}
+\caption{Objective relative to the closed-form CJ market maker, by misspecification. Error bars are 95\% intervals across RL seeds (PPO: 10, SAC: 5). Open rings mark the exact optimum computed by dynamic programming.}
+\label{fig:main}
+\end{figure}
+
+Table~\ref{tab:main} and Figure~\ref{fig:main} summarise the controlled experiments. Three findings stand out.
+
+\paragraph{When the model is right, RL matches the optimum but does not beat it.} Without misspecification, the exact DP optimum and the closed form agree to within 0.1\% (the residual is the discrete-time correction to the continuous-time formula), and PPO reaches 99.6\% of the optimum. The tuned A-S strategy, which uses a terminal rather than a running inventory penalty, is 0.9\% below CJ. Under the jump negative control, every policy is unchanged relative to the base case, as theory predicts for a risk-neutral criterion with mean-zero jumps, and PPO does not appear to gain from the jumps. These two rows are the calibration for the rest of the table: an RL ``improvement'' of a few tenths of a percent over CJ would be within training noise, and an RL policy that beats the oracle would indicate an evaluation error.
+
+\paragraph{RL helps only when the misspecification changes the optimal policy substantially.} Adverse selection of size $\varepsilon=0.1$ and a three-step latency both lower the achievable objective, but they barely change the optimal quotes: the DP optimum under adverse selection is only 0.1\% above CJ. In both settings PPO stays within 0.6\% of CJ and does not improve on it. Under latency, letting PPO observe its own pending quotes makes it slightly worse ($-1.4\%$ against $-0.6\%$): the larger observation gives the learner more to fit while the attainable gain is negligible. In contrast, a mis-calibrated fill decay ($\kappa'=1.0$ instead of $1.5$) leaves 6.4\% of the objective on the table, and PPO recovers 93\% of that gap with no knowledge of $\kappa'$. The alpha signal is the extreme case: an informed policy can nearly double the objective, and PPO captures 92\% of the attainable gain (+85.2\% against +92.9\% for the optimum).
+
+\paragraph{The learned policy beats hand-crafted corrections where they are first-order approximations.} The natural model-based fix for the signal, shifting both quotes by the expected remaining drift, gains only +30.8\%, a third of what is available. It ignores that the shift should depend on inventory and that, for a strong signal, the agent should quote aggressively on one side and nearly withdraw on the other (Figure~\ref{fig:signal}); PPO learns both. Widening quotes by the known impact $\varepsilon$ under adverse selection is \emph{worse} than doing nothing ($-0.9\%$). The reason is visible in the wealth accounting: with a constant impact, a bid fill changes marked-to-market wealth by $\delta^b-(q+1)\varepsilon$, so the impact hurts when the fill builds inventory but \emph{helps} when it unwinds a short position, because the price then moves in the maker's favour. The optimal response is a small inventory-dependent skew, and uniform widening gives up spread on exactly the unwinding fills that impact makes cheap. A constant per-fill impact is a mild form of adverse selection, and this is why it barely changes the optimum; the state-dependent, clustered adverse selection of real data (Section~\ref{sec:real}) is far more damaging. These comparisons matter for interpreting the literature: beating an uncorrected closed form is easy when the model is wrong, but the relevant comparison is with the correction a practitioner would actually make.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.58\linewidth}\includegraphics[width=\linewidth]{figures/policy_base.pdf}\caption{No misspecification: depths at $t=T/2$.}\end{subfigure}\hfill
+\begin{subfigure}{0.40\linewidth}\includegraphics[width=\linewidth]{figures/policy_signal.pdf}\caption{Signal: quote skew at $q=0$.}\label{fig:signal}\end{subfigure}
+\caption{Learned and optimal quotes. (a) PPO recovers the inventory-dependent CJ quotes. (b) Under the alpha signal, PPO's skew tracks the exact optimum, including saturation when one quote is pulled to the maximum depth, whereas the linear signal-skew correction keeps shifting both quotes.}
+\label{fig:policies}
+\end{figure}
+
+\paragraph{Sensitivity.} Figure~\ref{fig:sweeps} varies the size of each misspecification and, where it is defined, shows the exact optimum alongside PPO. For the signal and the fill decay, PPO tracks the optimum across the whole range, including a 7-fold improvement at $\beta=40$ and +19\% when fills decay half as fast as assumed ($\kappa'=0.75$). Under adverse selection the attainable gain grows with $\varepsilon$ but stays small (+1.2\% at $\varepsilon=0.3$), and it is of the same order as PPO's own approximation error of about 0.4\% in the base model, so PPO does not capture it. Under latency PPO is within half a percent of CJ at every delay. The qualitative conclusions therefore do not depend on the particular values in Table~\ref{tab:main}: what matters is the size of the attainable gain relative to the learner's approximation error.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/sweeps.pdf}
+\caption{PPO objective relative to closed-form CJ as each misspecification is varied (3 seeds per point; 10 at the main-grid value). Error bars are 95\% intervals across seeds.}
+\label{fig:sweeps}
+\end{figure}
+
+\paragraph{Robustness.} Table~\ref{tab:transfer} evaluates agents in markets other than the one they were trained in. A learned policy is only as good as its training market: the agent trained with $\kappa'=1.0$ is the best non-oracle policy whenever fills decay slowly, but it loses 11\% against CJ in the reference market and 26\% when fills decay faster than assumed ($\kappa'=2.0$). Training on a distribution of markets (domain randomisation over $\kappa'\in[0.75,2]$ and $\varepsilon\in[0,0.3]$, neither of which the agent observes) does not buy robustness either; it learns a compromise that is better than CJ when fills are slow and worse when they are fast. Adverse impact barely matters in either direction. The practical reading is that RL replaces model risk with training-distribution risk, and the second is no easier to manage than the first. This motivates the out-of-sample test on real data in Section~\ref{sec:real}.
+
+\input{tables/transfer}
+
+\paragraph{Choice of algorithm.} SAC was trained for $3\times10^5$ steps, which takes about six times longer in wall-clock time than PPO's $5\times10^6$ steps because of its per-step gradient updates. At this budget it is well below PPO in every setting and much more variable across seeds (Table~\ref{tab:main}). It still captures most of the gain under the signal (+60\%), but it falls below the closed form whenever the attainable gain is small, and under latency some seeds fail badly. We therefore treat SAC as evidence that the large-gain results are not specific to one algorithm, and PPO as the reference learner. A practitioner with a fast simulator should prefer the on-policy method here.

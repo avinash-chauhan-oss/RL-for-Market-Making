@@ -1,0 +1,44 @@
+\section{Model}
+\label{sec:model}
+
+\subsection{The reference model}
+Time runs over $[0,T]$ on a grid of $N$ steps of size $\Delta t = T/N$. The midprice follows $S_{t+\Delta t} = S_t + \sigma\sqrt{\Delta t}\,Z_t$ with $Z_t \sim \mathcal{N}(0,1)$. Market sell (buy) orders arrive on the bid (ask) side with probability $\lambda\Delta t$ per step, approximating independent Poisson processes of intensity $\lambda$. The market maker posts depths $\delta^b_t,\delta^a_t \ge 0$ from the midprice; an arriving order fills the quote with probability $e^{-\kappa\delta}$. A bid fill buys one unit at $S_t-\delta^b_t$ and an ask fill sells one unit at $S_t+\delta^a_t$. Inventory $q_t$ is restricted to $\{-\bar q,\dots,\bar q\}$: fills that would breach the limit are suppressed. Cash is $X_t$ and the marked-to-market wealth is $W_t = X_t + q_t S_t$.
+
+The agent maximises the Cartea--Jaimungal criterion \citep{cartea2015}
+\begin{equation}
+  J = \E\Big[ W_T - W_0 - \phi\sum_{t} q_{t+\Delta t}^2\,\Delta t - \alpha\, q_T^2 \Big],
+  \label{eq:objective}
+\end{equation}
+where $\phi$ penalises holding inventory and $\alpha$ penalises terminal inventory. The per-step RL reward is the corresponding increment, $r_t = W_{t+\Delta t}-W_t - \phi\, q_{t+\Delta t}^2\Delta t$, with $-\alpha q_T^2$ added at the final step, so the undiscounted return equals the objective exactly.
+
+\subsection{Closed-form optimum}
+In continuous time, the value function is $W + h(t,q)$ with $h(t,q) = \kappa^{-1}\log\omega_q(t)$, $\omega(t) = e^{\mathbf{A}(T-t)}\mathbf{z}$, where $\mathbf{A}$ is tridiagonal with $\mathbf{A}_{q,q} = -\phi\kappa q^2$ and off-diagonal entries $\lambda e^{-1}$, and $\mathbf{z}_q = e^{-\alpha\kappa q^2}$ \citep[Sec.~10.2]{cartea2015}. The optimal depths are
+\begin{equation}
+  \delta^{b*}(t,q) = \tfrac{1}{\kappa} + h(t,q) - h(t,q+1), \qquad
+  \delta^{a*}(t,q) = \tfrac{1}{\kappa} + h(t,q) - h(t,q-1).
+  \label{eq:cj}
+\end{equation}
+We refer to this policy as \textbf{CJ}. It is exactly optimal in continuous time and near-optimal on our grid (Section~\ref{sec:dp} and Appendix~\ref{app:validation}).
+
+\subsection{The exact optimum by dynamic programming}
+\label{sec:dp}
+To know how much any policy leaves on the table, we compute the exact optimal policy of the discrete-time simulator itself, for every setting except latency (where the state would have to include the pending quotes). The state is $(t, q, Y)$, with $Y$ the signal when one is present. At each step at most one buy and one sell order arrive, each with probability $\lambda\Delta t$, and a quote at depth $\delta$ is filled with probability $e^{-\kappa\delta}$. Given the continuation values $C_0$, $C_b$, $C_a$ after no fill, a bid fill and an ask fill (which include the price move from the signal, the per-fill impact $\varepsilon$ and the running penalty), the expected value is
+\[
+C_0 + p_b(\delta^b)\,\big(\delta^b + C_b - C_0\big) + p_a(\delta^a)\,\big(\delta^a + C_a - C_0\big) + p_b p_a K,
+\qquad K = 2C_0 - C_b - C_a ,
+\]
+where the cross term arises when both quotes are filled in one step. For a fixed bid depth, the optimal ask depth is available in closed form, $\delta^a = \max\big(0, \kappa^{-1} - c\big)$ with $c$ the ask's marginal continuation value, so we search the bid depth on a fine grid ($0.005$) and solve the ask analytically. Expectations over the signal are computed by 9-point Gauss--Hermite quadrature on an 81-point grid in $Y$. The DP value matches the simulated value of the DP policy to within Monte Carlo error in every setting (Appendix~\ref{app:validation}). We call this policy the \textbf{DP oracle}: it knows the true model, so it is an upper reference rather than a competitor.
+
+\subsection{Misspecifications}
+Each experiment changes one ingredient of the reference model. The CJ baseline is always computed from the \emph{reference} parameters, as a practitioner who calibrated the classical model would do; the RL agent only interacts with the modified simulator.
+\begin{description}
+  \item[Alpha signal.] An observable Ornstein--Uhlenbeck factor $dY_t = -\theta Y_t\,dt + \eta\, dB_t$ adds drift $\beta Y_t\,dt$ to the midprice. The classical model has no drift, so CJ ignores $Y$.
+  \item[Adverse selection.] After a bid (ask) fill, the midprice drops (rises) by $\varepsilon$, so the market maker systematically trades before unfavourable moves \citep{glosten1985,cartea2014buylow}.
+  \item[Latency.] The depths applied at step $t$ are those chosen at step $t-\ell$; for the first $\ell$ steps no quote is in the book.
+  \item[Mis-calibrated fills.] The simulator uses fill decay $\kappa' \ne \kappa$; CJ still uses $\kappa$.
+  \item[Jumps (control).] The midprice also has compound-Poisson jumps with rate $\nu$ and $\mathcal{N}(0,s^2)$ sizes \citep{merton1976}. Because jumps have zero mean and criterion~\eqref{eq:objective} is linear in price, CJ remains optimal; this setting tests whether RL produces spurious gains.
+\end{description}
+For the signal and adverse-selection settings we also report a model-based correction of CJ that a practitioner could write by hand (Section~\ref{sec:baselines}), so that RL is compared with more than an uninformed benchmark.
+
+\subsection{Parameters}
+Following \citet{avellaneda2008} and mbt-gym \citep{jerome2023mbtgym}, we use $T=1$, $N=200$, $S_0=100$, $\sigma=2$, $\lambda=140$, $\kappa=1.5$, $\bar q=20$, $\phi=0.5$ and $\alpha=0.01$. Misspecification parameters are listed in Table~\ref{tab:params} (Appendix).

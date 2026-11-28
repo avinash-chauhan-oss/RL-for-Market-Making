@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{longtable}
+
+\title{When Does Deep Reinforcement Learning Beat Closed-Form Market Making?\\
+Misspecification, Competition, and a Bitcoin Replay}
+\author{Avinash Chauhan\\
+School of Mathematics, Indian Institute of Science Education and Research Thiruvananthapuram\\
+\texttt{avinash23@iisertvm.ac.in}\thanks{Replication code, trained models, results and the data pipeline: \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}.}}
+\date{This version: November 2026}
+
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+
+\medskip\noindent\textbf{JEL classification:} G10, G14, C61, C63, D43.
+
+\noindent\textbf{Keywords:} market making, reinforcement learning, Cartea--Jaimungal, Avellaneda--Stoikov, algorithmic competition, limit order book, cryptocurrency.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/model}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/marl}
+\input{sections/realdata}
+\input{sections/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

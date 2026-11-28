@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Robustness: mean objective when policies are evaluated in markets other than the one they were trained in (PPO: mean over 10 seeds, $\pm$ 95\% interval). Columns vary the true fill decay $\kappa'$ (the reference is $\kappa=1.5$) or add adverse impact $\varepsilon$. Bold marks the best non-oracle policy in each column.}
+\label{tab:transfer}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Policy (trained on) & $\kappa'=0.75$ & $\kappa'=1.0$ & reference & $\kappa'=2.0$ & $\varepsilon=0.2$ \\
+\midrule
+CJ (closed form) & 111.2 & 93.3 & \textbf{65.6} & 46.2 & \textbf{57.6} \\
+PPO: Reference model & 110.0 $\pm$ 2.3 & 92.4 $\pm$ 1.4 & 65.3 $\pm$ 0.1 & \textbf{46.3 $\pm$ 0.5} & 57.3 $\pm$ 0.3 \\
+PPO: $\kappa'=1.0$ & \textbf{128.9 $\pm$ 0.9} & \textbf{98.9 $\pm$ 0.1} & 58.2 $\pm$ 1.0 & 34.3 $\pm$ 1.1 & 52.8 $\pm$ 0.8 \\
+PPO: $\varepsilon=0.1$ & 112.7 $\pm$ 2.0 & 93.8 $\pm$ 1.1 & 65.2 $\pm$ 0.1 & 45.4 $\pm$ 0.7 & 57.5 $\pm$ 0.1 \\
+PPO: Randomised & 123.6 $\pm$ 1.4 & 98.2 $\pm$ 0.4 & 62.2 $\pm$ 0.7 & 39.4 $\pm$ 1.1 & 55.9 $\pm$ 0.5 \\
+\midrule
+DP optimum (oracle) & 133.1 & 99.3 & 65.6 & 48.9 & 57.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
