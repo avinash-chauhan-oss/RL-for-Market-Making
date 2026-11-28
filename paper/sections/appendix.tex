@@ -73,5 +73,16 @@ One entry stands out: under the at-the-price rule with a 1\,bp rebate, the calib
 \input{tables/replay_full}
 \end{table}
 
+\section{Learning curves}
+\label{app:curves}
+Figure~\ref{fig:curves} shows the objective of PPO and SAC during training (two seeds each, evaluated on 2{,}000 common episodes) in the base model and with the alpha signal. The dotted line marks the $3\times10^5$-step SAC budget of the main grid.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/learning_curves.pdf}
+\caption{Learning curves for PPO ($5\times10^6$ steps) and SAC ($10^6$ steps), two seeds each. Horizontal lines: closed-form CJ (solid) and the DP optimum (dashed).}
+\label{fig:curves}
+\end{figure}
+
 \section{Reproducibility}
 All code, configuration and evaluation scripts are available at \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
