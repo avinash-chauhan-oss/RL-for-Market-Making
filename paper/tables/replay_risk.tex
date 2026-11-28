@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Rebate & Policy & Objective & Day-clustered CI & Profitable days & PnL sd & Mean $|q|$ \\
+\midrule
+0 bp & Calibrated CJ & $-$22.7 & $\pm$ 11.2 & 0/13 & 113 & 0.73 \\
+0 bp & Empirical DP & $-$251.7 & $\pm$ 64.7 & 0/13 & 721 & 8.52 \\
+0 bp & Fixed depth (tuned) & $-$0.3 & $\pm$ 1.7 & 6/13 & 83 & 0.21 \\
+0 bp & PPO trained on replay (5 seeds) & $-$5.2 & $\pm$ 3.9 & 2/13 & 135 & 0.48 \\
+\midrule
+1 bp & Calibrated CJ & 16.5 & $\pm$ 7.4 & 13/13 & 109 & 0.73 \\
+1 bp & Calibrated CJ, moved in by rebate & 37.6 & $\pm$ 9.2 & 13/13 & 163 & 1.34 \\
+1 bp & Empirical DP & $-$53.2 & $\pm$ 19.3 & 0/13 & 749 & 8.77 \\
+1 bp & Fixed depth (tuned) & 32.5 & $\pm$ 12.0 & 13/13 & 323 & 2.22 \\
+1 bp & PPO trained on replay (5 seeds) & 8.8 & $\pm$ 4.0 & 13/13 & 186 & 0.77 \\
+\bottomrule
+\end{tabular}

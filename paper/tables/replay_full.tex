@@ -1,0 +1,22 @@
+\begin{tabular}{llrrrr}
+\toprule
+Fill rule & Policy & 0 bp & 0.25 bp & 0.5 bp & 1 bp \\
+\midrule
+Through & CJ (calibrated) & $-$22.7 & $-$12.9 & $-$3.1 & 16.5 \\
+Through & DP + signal (calibrated) & $-$22.4 & $-$13.9 & $-$5.3 & 11.7 \\
+Through & CJ (calibrated) net of rebate & -- & $-$22.5 & $-$16.8 & 37.6 \\
+Through & DP + signal (calibrated) net of rebate & -- & $-$21.0 & $-$14.8 & 27.2 \\
+Through & Empirical DP (fills + markouts) & $-$251.7 & $-$211.6 & $-$165.3 & $-$53.2 \\
+Through & Fixed depth (tuned) & $-$0.3 & 0.7 & 1.7 & 32.5 \\
+Through & PPO trained on replay & $-$5.2 & -- & 0.1 & 8.8 \\
+Through & PPO trained in calibrated simulator & $-$10.3 & -- & -- & -- \\
+\midrule
+At & CJ (calibrated) & $-$22.9 & $-$12.9 & $-$2.9 & 17.1 \\
+At & DP + signal (calibrated) & $-$19.7 & $-$9.8 & 0.0 & 19.8 \\
+At & CJ (calibrated) net of rebate & -- & $-$22.3 & $-$16.1 & 44.7 \\
+At & DP + signal (calibrated) net of rebate & -- & $-$1.6 & 81.3 & 690.7 \\
+At & Empirical DP (fills + markouts) & $-$397.8 & $-$276.9 & $-$151.7 & 116.1 \\
+At & Fixed depth (tuned) & $-$0.2 & 0.8 & 1.8 & 34.9 \\
+At & PPO trained on replay & $-$6.0 & -- & -- & -- \\
+\bottomrule
+\end{tabular}

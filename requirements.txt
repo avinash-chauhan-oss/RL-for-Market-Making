@@ -1,0 +1,8 @@
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+pyarrow>=15
+torch>=2.3
+stable-baselines3>=2.3
+gymnasium>=0.29
+matplotlib>=3.8

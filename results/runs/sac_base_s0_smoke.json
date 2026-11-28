@@ -1,0 +1,47 @@
+{
+  "args": {
+    "algo": "sac",
+    "preset": "base",
+    "seed": 0,
+    "steps": 300000,
+    "n_envs": 64,
+    "eval_episodes": 20000,
+    "tag": "_smoke"
+  },
+  "train_sec": 659.0157132148743,
+  "eval": {
+    "objective": 59.859040823306565,
+    "pnl": 61.540793823306494,
+    "terminal_q": 1.47925,
+    "fills_bid": 46.60385,
+    "fills_ask": 45.1246,
+    "mean_abs_q": 1.3653795000000002,
+    "mean_depth_bid": 0.8212035473775566,
+    "mean_depth_ask": 0.8236243814943135,
+    "objective_se": 0.05054035380472193,
+    "pnl_std": 7.170787875578169,
+    "pnl_se": 0.050705127332716,
+    "terminal_abs_q": 2.42125,
+    "n_episodes": 20000
+  },
+  "config": {
+    "terminal_time": 1.0,
+    "n_steps": 200,
+    "s0": 100.0,
+    "sigma": 2.0,
+    "arrival_rate": 140.0,
+    "kappa": 1.5,
+    "max_depth": 4.0,
+    "phi": 0.5,
+    "alpha": 0.01,
+    "max_inventory": 20,
+    "initial_inventory": 0,
+    "signal_beta": 0.0,
+    "signal_theta": 5.0,
+    "signal_eta": 1.0,
+    "jump_rate": 0.0,
+    "jump_std": 0.0,
+    "adverse_impact": 0.0,
+    "latency": 0
+  }
+}

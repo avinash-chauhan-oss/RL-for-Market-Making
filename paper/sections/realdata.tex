@@ -1,0 +1,57 @@
+\section{Historical replay on Bitcoin perpetual futures}
+\label{sec:real}
+
+The controlled study isolates one misspecification at a time. A real market breaks all of them at once, and in ways a modeller may not anticipate. We therefore repeat the comparison on historical data, keeping the same rule as before: every model, parameter and hyperparameter is fitted on training days only, and all policies are evaluated on the same held-out episodes.
+
+\subsection{Data and replay protocol}
+We use Binance USD-M BTCUSDT perpetual futures for 4--30 March 2024, from the exchange's public archive: best bid and ask with their sizes (\texttt{bookTicker}) and every aggressive trade with its side (\texttt{aggTrades}). We aggregate to 100\,ms bars recording the mid, the top-of-book queue imbalance, order-flow imbalance \citep{cont2014ofi}, and the lowest seller-initiated and highest buyer-initiated trade price within each bar. 4--14 March is used for training, 15--17 March for choosing RL hyperparameters, and 18--30 March (13 days, 18{,}707 non-overlapping one-minute episodes) for testing; methods without hyperparameters are fitted on all of 4--17 March. One inventory unit is 0.01\,BTC, and we report the objective in US cents per one-minute episode.
+
+At each 100\,ms step the agent posts a bid and an ask on the 0.10\,USD tick grid around the current mid. A quote is filled in the next bar only if a trade prints strictly \emph{through} it: a seller-initiated trade below our bid or a buyer-initiated trade above our ask. This rule needs no assumption about queue position and is the conservative standard for backtesting passive orders. As a sensitivity check we also use the optimistic rule in which a print \emph{at} our price fills us. Our orders do not affect prices, the usual limitation of replay. We vary the maker rebate from 0 to 1\,basis point, which spans the fee tiers of major venues.
+
+\paragraph{Baselines.} From the training days we calibrate the reference model: volatility from 100\,ms mid changes, $\lambda$ and $\kappa$ from a log-linear fit of the trade-through probability on depths of 2--30\,USD, and an Ornstein--Uhlenbeck signal from a linear regression of the next mid change on queue imbalance and smoothed order-flow imbalance (in-sample $R^2=3.4\%$). This gives the closed-form CJ quotes and the DP optimum with the signal. We also build a stronger model-based baseline that does not assume exponential fills: an \emph{empirical DP} that uses the measured fill probability and the measured 1-second markout (the mid move against the quote after a fill) for each depth on a grid, and solves the same Bellman equation with fills treated as independent across steps. Finally, a symmetric fixed depth chosen by grid search on the training days. When a rebate is paid, a model-based maker would move its quotes in by the rebate, so we report both variants.
+
+\paragraph{Reinforcement learning.} PPO is trained directly on the replay of the training days, with random episode start times. Two adjustments proved necessary. First, BTC rose 8\% over the training period, and an agent that learns to hold inventory long earns spurious profits in training; we therefore augment the training set with a price-reflected copy of every day (rallies become sell-offs and buyers become sellers), which removes the drift without changing spreads or fill statistics. Second, besides the inventory, time and signal used in the simulator, the agent observes three standardised context features: recent volatility, trade intensity, and the spread. We also train PPO in the calibrated simulator and deploy it on the replay without further training (sim-to-real).
+
+\subsection{Results}
+
+The practitioner's summary comes first: on this venue, whether passive quoting is profitable is decided by the fee and rebate structure and by how strongly adverse selection clusters in time, not by refinements of the quoting formula. Every model-based and learned strategy loses without a rebate, and the best strategies with a rebate are simple ones.
+
+\begin{table}[t]
+\centering
+\caption{Held-out replay, 18--30 March 2024, trade-through fills. Objective in US cents per one-minute episode trading 0.01\,BTC lots (mean $\pm$ 95\% interval over 18{,}707 episodes, which understates uncertainty because adjacent episodes are correlated; day-clustered intervals are in Table~\ref{tab:replay_risk}; for PPO, over seeds), and mean number of fills per episode. $^b$Trained without a rebate, so evaluated at 0\,bp only.}
+\label{tab:replay}
+\scriptsize
+\input{tables/replay}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/replay_diagnostics.pdf}
+\caption{Why calibrated models fail on the replay (training days). (a) The trade-through fill probability is not exponential in depth: it decays faster near the touch and much more slowly further out. (b) Fills are not independent. After a bid fill at depth $\delta$, another fill at the same depth is 10 to 100 times more likely than average, and the effect lasts for minutes: fills concentrate in volatile periods, and the further from the mid, the stronger the concentration.}
+\label{fig:replay}
+\end{figure}
+
+Table~\ref{tab:replay} gives the results. Without a rebate, every strategy that trades regularly loses money. The calibrated CJ market maker loses 23 cents per minute, and adding the signal does not help: its $R^2$ of 3\% is far too small to offset a bid--ask spread that is wider than the expected move. The best fixed depth (25\,USD) breaks even by trading less than once per episode. A one-basis-point rebate changes the picture: quoting close to the mid becomes profitable, and the CJ quotes moved in by the rebate earn 38 cents per minute, the best result in the table.
+
+\paragraph{A model that fits the fills still fails.} The empirical DP is the most realistic model we consider. It uses the measured fill curve rather than an exponential and charges each fill its measured markout, and without a rebate it predicts a profit of 3.26 USD per episode. On the held-out days it loses 2.52 USD, ten times more than CJ, while trading five times as often and carrying a mean absolute inventory of 8.5 lots. Figure~\ref{fig:replay} shows why. Fills are strongly clustered: when one quote is hit, the next fill on the same side is far more likely, so fills arrive in one-sided bursts during volatile periods. A model that treats fills as independent sees a stream of small, diversified bets; in the data they are one large bet on the direction of a fast market, and the inventory builds up exactly when the price is moving against it. Neither CJ nor the empirical DP has a state variable that can represent this. Under the optimistic at-the-price fill rule (Appendix~\ref{app:replay}) the empirical DP loses even more (3.98 USD per episode), because the additional fills are the ones at the touch, which are the most adversely selected.
+
+\paragraph{Reinforcement learning.} PPO trained on the replay (5 seeds, $1.5\times10^7$ steps, hyperparameters chosen on the validation days) learns the qualitative lesson of the data: it quotes wide, at about 16\,USD, and trades about twice per episode. Without a rebate it loses 5.2 cents per episode, a quarter of the calibrated CJ loss, but it does not match the tuned fixed depth, which breaks even by trading even less. With a 1\,bp rebate it earns 8.8 cents, far below the 33--38 cents of the fixed-depth and rebate-adjusted CJ quotes, because it does not discover that quoting near the touch becomes profitable once the rebate is paid. Figure~\ref{fig:depthcurve} shows why this is hard to learn. On the training days the objective of a fixed depth is flat over most of the range: with a 1\,bp rebate, moving from 15 to 7.5\,USD gains about 6 cents per episode, while the episode-to-episode standard deviation of the PnL is above one dollar. A policy-gradient learner that starts at 15\,USD must detect a gradient that is a few percent of the reward noise, and it does not get there in our budget. The peak is also sharper on the held-out days than on the training days, so even a perfectly trained agent would have been tuned to a flatter landscape than the one it is tested on. PPO trained in the calibrated simulator and deployed without further training loses 10.3 cents: better than CJ, because the simulated signal makes it more selective, but worse than PPO trained on the replay. The optimistic fill rule gives the same picture (Appendix~\ref{app:replay}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/replay_depth_curve.pdf}
+\caption{Objective of a symmetric fixed depth on the training days and on the held-out days, by maker rebate (trade-through fills, non-overlapping one-minute episodes).}
+\label{fig:depthcurve}
+\end{figure}
+
+\paragraph{Uncertainty and stability.} Fills and volatility cluster over minutes, so adjacent episodes are not independent and the episode-level intervals in Table~\ref{tab:replay} understate the uncertainty. Table~\ref{tab:replay_risk} reports intervals from the 13 daily means instead, which are up to 7 times wider, together with the number of profitable days, the PnL standard deviation and the mean absolute inventory. None of the conclusions change. Calibrated CJ and the empirical DP lose money on every one of the 13 held-out days without a rebate; the tuned fixed depth breaks even (6 of 13 days profitable); with a 1\,bp rebate, CJ moved in by the rebate, the tuned fixed depth and PPO are profitable on all 13 days, and the first two remain ahead of PPO by more than their day-clustered intervals. The empirical DP's PnL is also the most volatile, with a standard deviation six to seven times that of CJ.
+
+\begin{table}[t]
+\centering
+\caption{Held-out replay risk and stability, trade-through fills. Objective and PnL standard deviation in cents per one-minute episode; 95\% interval from the 13 daily means; profitable days out of 13. PPO: episodes pooled over 5 seeds.}
+\label{tab:replay_risk}
+\scriptsize
+\input{tables/replay_risk}
+\end{table}
+
+In short, on real data RL is a robust but unremarkable market maker: it avoids the model-based failures, because it is trained on the clustered fills directly, but it does not find the strategies that a one-dimensional grid search finds. This is consistent with the controlled results: the decisive gains in the data come from the rebate, which is not a misspecification RL is needed to fix, and the remaining structure (fill clustering, a weak signal) offers gains that are small relative to the reward noise.
