@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from mmrl.presets import PRESETS, BASELINE_ASSUMED  # noqa: E402
 from mmrl.baselines import (  # noqa: E402
     CarteaJaimungalPolicy, AvellanedaStoikovPolicy, FixedSpreadPolicy, SignalSkewCJPolicy, ImpactAwareCJPolicy,
+    AlphaCJPolicy, ImpactCJPolicy,
 )
 from mmrl.evaluate import rollout, summarise  # noqa: E402
 from mmrl.dp import DPPolicy  # noqa: E402
@@ -37,8 +38,10 @@ def baselines_for(name, cfg):
         out["DP optimum (oracle)"] = DPPolicy(cfg)
     if name == "signal":
         out["CJ + signal skew"] = SignalSkewCJPolicy(cfg, **BASELINE_ASSUMED)
+        out["Model-based: CJ alpha (first order)"] = AlphaCJPolicy(cfg, **BASELINE_ASSUMED)
     if name == "adverse":
         out["CJ + impact widening"] = ImpactAwareCJPolicy(cfg, **BASELINE_ASSUMED)
+        out["Model-based: impact-aware CJ"] = ImpactCJPolicy(cfg, **BASELINE_ASSUMED)
     return out
 
 
@@ -118,11 +121,13 @@ def latex_table():
             return next((v for k, v in rows.items() if k.startswith("A-S")), None)
         if key == "corr":
             return next((v for k, v in rows.items() if k.startswith("CJ +")), None)
+        if key == "modelbased":
+            return next((v for k, v in rows.items() if k.startswith("Model-based")), None)
         if key == "cjoracle":
             return rows.get("CJ oracle (true kappa)")
         return rows.get(key)
     spec = [("Closed-form CJ", "CJ (closed form)"), ("Avellaneda--Stoikov (tuned $\\gamma$)", "AS"),
-            ("Fixed depth $1/\\kappa$", "Fixed depth 1/kappa"), ("Hand-crafted correction$^a$", "corr"), ("CJ with true $\\kappa'$ (oracle)", "cjoracle"),
+            ("Fixed depth $1/\\kappa$", "Fixed depth 1/kappa"), ("Naive correction$^a$", "corr"), ("Model-based correction$^b$", "modelbased"), ("CJ with true $\\kappa'$ (oracle)", "cjoracle"),
             ("PPO (10 seeds)", "PPO"), ("SAC, $3\\times10^5$ steps (5 seeds)", "SAC"), ("SAC, $10^6$ steps (5 seeds)", "SAC (1M steps)"), ("PPO, sees pending quotes", "PPO (sees pending quotes)"),
             ("Exact optimum (DP oracle)", "DP optimum (oracle)")]
     L = ["\\begin{tabular}{l" + "r" * len(cols) + "}", "\\toprule",
