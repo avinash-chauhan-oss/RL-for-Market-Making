@@ -33,10 +33,10 @@ L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
 risk = mb["risk"]
 G = [0.01, 0.05, 0.1]
 L = [r"\begin{table}[t]", r"\centering",
-     r"\caption{Alpha-signal setting under different inventory aversions $\phi$: criterion~\eqref{eq:objective}, mean and standard deviation of terminal PnL, and the certainty equivalent $-\gamma^{-1}\log\E[e^{-\gamma\,\mathrm{PnL}}]$ of terminal PnL under exponential utility with risk aversion $\gamma$. PPO: mean over seeds (10 at $\phi=0.5$, 5 otherwise). Bold: best certainty equivalent across all policies and all $\phi$ in the column.}",
+     r"\caption{Alpha-signal setting under different inventory aversions $\phi$: criterion~\eqref{eq:objective}, mean and standard deviation of terminal PnL, and the certainty equivalent $-\gamma^{-1}\log\E[e^{-\gamma\,\mathrm{PnL}}]$ of terminal PnL under exponential utility with risk aversion $\gamma$. CVaR$_{5\%}$: mean PnL in the worst 5\% of episodes; MAP: mean absolute position \citep{cartea2015riskmetrics}. PPO: mean over seeds (10 at $\phi=0.5$, 5 otherwise). Bold: best certainty equivalent across all policies and all $\phi$ in the column.}",
      r"\label{tab:risk}", r"\small", r"\setlength{\tabcolsep}{4pt}",
-     r"\begin{tabular}{llrrr" + "r" * len(G) + "}", r"\toprule",
-     r"$\phi$ & Policy & Objective & PnL & PnL sd & " + " & ".join(f"CE, $\\gamma={g:g}$" for g in G) + r" \\", r"\midrule"]
+     r"\resizebox{\linewidth}{!}{%", r"\begin{tabular}{llrrrrr" + "r" * len(G) + "}", r"\toprule",
+     r"$\phi$ & Policy & Objective & PnL & PnL sd & CVaR$_{5\%}$ & MAP & " + " & ".join(f"CE, $\\gamma={g:g}$" for g in G) + r" \\", r"\midrule"]
 best = {g: max(r[f"ce_{g}"] for p in risk for k, r in risk[p].items() if k != "CJ + signal skew") for g in G}
 best_cj = {g: max(risk[p]["CJ"][f"ce_{g}"] for p in risk) for g in G}
 names = [("CJ", "CJ"), ("CJ alpha (first order)", "First-order solution"), ("DP optimum", "Exact optimum (DP)"), ("PPO", "PPO")]
@@ -50,11 +50,11 @@ for p in sorted(risk, key=float):
         for g in G:
             x = f"{r[f'ce_{g}']:.1f}"
             ce.append(f"\\textbf{{{x}}}" if abs(r[f"ce_{g}"] - best[g]) < 1e-9 else x)
-        L.append((f"{float(p):g}" if first else "") + f" & {lab} & {r['objective']:.2f} & {r['pnl']:.1f} & {r['pnl_sd']:.1f} & " + " & ".join(ce) + r" \\")
+        L.append((f"{float(p):g}" if first else "") + f" & {lab} & {r['objective']:.2f} & {r['pnl']:.1f} & {r['pnl_sd']:.1f} & {r['cvar_5']:.1f} & {r['map']:.2f} & " + " & ".join(ce) + r" \\")
         first = False
     L.append(r"\addlinespace")
 L[-1] = r"\bottomrule"
-L += [r"\end{tabular}", r"\end{table}"]
+L += [r"\end{tabular}}", r"\end{table}"]
 (ROOT / "paper" / "tables" / "risk.tex").write_text("\n".join(L) + "\n")
 print("best CE", best, "best CJ CE", best_cj)
 for p in risk:

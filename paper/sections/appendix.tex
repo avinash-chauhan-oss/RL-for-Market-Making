@@ -134,6 +134,21 @@ The impact therefore widens the quote that would build inventory and tightens th
 \input{tables/modelbased}
 
 \FloatBarrier
+\section{Proof of Proposition~\ref{prop:quadratic}}
+\label{app:proof}
+Restrict $\delta$ to the states reached with positive probability; depths elsewhere do not affect $J$. By the implicit function theorem applied to $J_\delta(\delta,\theta)=0$ at $(\delta^*(0),0)$, where $J_{\delta\delta}$ is invertible, there is a $C^1$ branch of interior maximisers $\delta^*(\theta)$ near $\theta=0$ with $\delta^{*\prime}(0)=-J_{\delta\delta}^{-1}J_{\delta\theta}$; by uniqueness and continuity it is the optimum for small $|\theta|$. Write $h(\theta)=\delta^*(0)-\delta^*(\theta) = -\theta\,\delta^{*\prime}(0)+o(\theta)$. A second-order Taylor expansion of $J(\cdot,\theta)$ around $\delta^*(\theta)$ gives
+\[
+J(\delta^*(0),\theta) = J(\delta^*(\theta),\theta) + J_\delta(\delta^*(\theta),\theta)^{\!\top}h + \tfrac12\,h^{\!\top}J_{\delta\delta}(\delta^*(\theta),\theta)\,h + o(|h|^2).
+\]
+The first-order term vanishes because $\delta^*(\theta)$ is an interior maximiser. By continuity, $J_{\delta\delta}(\delta^*(\theta),\theta)$ converges to $J_{\delta\delta}(\delta^*(0),0)$ as $\theta\to0$. Hence
+\[
+\Delta V(\theta) = -\tfrac12\,h^{\!\top}J_{\delta\delta}\,h + o(\theta^2) = \tfrac12\,\theta^2\,\delta^{*\prime}(0)^{\!\top}\big(-J_{\delta\delta}\big)\,\delta^{*\prime}(0) + o(\theta^2),
+\]
+and $c\ge0$ because $-J_{\delta\delta}$ is positive definite. \qed
+
+In the simulator, $J$ is the expectation of a finite sum of rewards over a finite-state Markov chain whose transition probabilities are products of $\lambda\Delta t\,e^{-\kappa\delta}$ terms and Gaussian (or Gauss--Hermite) integrals that depend smoothly on $\theta$; $J$ is therefore smooth in $(\delta,\theta)$. Interiority holds at $\theta=0$ for the reference parameters except at the inventory limits, where the quote on the blocked side is never filled and drops out. The quotes cease to be interior for large signals ($\beta\ge20$ in Figure~\ref{fig:quadratic}), which is where the quadratic over-predicts.
+
 \section{Reproducibility}
-All code, configuration and evaluation scripts are available at\\ \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
+\label{app:repro}
+All code, configuration and evaluation scripts are available at\\ \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline. For the calibrated simulator of Section~\ref{sec:btcsim}, fills are sparse and the per-update gradient is noisy. Pilot PPO runs (seed 0) with the default 64 environments quoted about 30\% wider than the optimum and missed the signal: with the signal they scored 1.31 after $5\times10^6$ steps and 1.32 after $2\times10^7$, below closed-form CJ (1.40). With 256 environments and $2\times10^7$ steps, which quadruples the batch per update, the same pilot scored 1.42, and we used that configuration for all seeds (the pilot runs are included in the repository).
 \FloatBarrier
