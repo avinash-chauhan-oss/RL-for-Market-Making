@@ -58,6 +58,8 @@ Bitcoin replay (downloads public data from data.binance.vision, about 0.5 GB of 
 BAR_MS=100 python scripts/data_pipeline.py 2024-03-04 2024-03-30
 python scripts/replay_baselines.py
 scripts/queue_replayhp.sh      # hyperparameter selection on the validation days
+scripts/queue_fees.sh          # maker-fee scenarios (2 bp and 1 bp fee), added in the December 2026 revision
+python scripts/replay_cluster.py   # fill clustering conditioned on volatility (Appendix F)
 scripts/queue_replay.sh        # PPO on replay (5 seeds per rebate) and sim-to-real PPO
 python scripts/replay_table.py && python scripts/replay_figures.py && python scripts/appendix_tables.py
 ```
