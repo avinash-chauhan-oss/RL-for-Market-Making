@@ -50,12 +50,17 @@ scripts/queue_risk.sh              # PPO on the signal setting at phi = 2 and 10
 python scripts/model_based.py      # first-order alpha and impact-aware closed forms, parameter error, CARA certainty equivalents
 python scripts/screen.py           # attainable gain vs PPO gain over all settings with a DP optimum
 python scripts/revision_tables.py && python scripts/revision_figures.py
+python scripts/quadratic_gain.py  # exact gain vs misspecification size (Proposition 1, Figure 'quadratic')
+scripts/queue_btc.sh               # PPO on the BTC-calibrated simulator (5 settings x 5 seeds)
+python scripts/btc_table.py        # BTC-calibrated grid: CJ, model-based correction, DP optimum, PPO
 ```
 
 Competing market makers:
 ```bash
 scripts/run_multi.sh
 python scripts/marl_analysis.py
+python scripts/nash_benchmark.py 0.05 50 && python scripts/nash_benchmark.py 0.025 50   # 2-maker Markov equilibrium
+python scripts/deviation_test.py   # one-step undercut and punishment test for the self-play makers
 ```
 
 Bitcoin replay (downloads public data from data.binance.vision, about 0.5 GB of bars):

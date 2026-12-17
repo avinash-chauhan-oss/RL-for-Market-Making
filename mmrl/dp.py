@@ -102,3 +102,42 @@ class DPPolicy:
         bid = (1 - w) * self.bid[n, j, lo] + w * self.bid[n, j, hi]
         ask = (1 - w) * self.ask[n, j, lo] + w * self.ask[n, j, hi]
         return np.stack([bid, ask], axis=1)
+
+
+def evaluate_policy(cfg, depth_fn, n_y=81, y_width=4.0, n_gh=9):
+    """Exact expected objective (no Monte Carlo) of a Markov depth policy in the discrete simulator,
+    from q = 0 (averaged over the stationary signal). `depth_fn(n, qs, ys)` returns bid and ask
+    depth arrays of shape (len(qs), len(ys)). Same recursion as DPPolicy with the max replaced by
+    the given depths."""
+    c = cfg; dt, lam, k, eps = c.dt, c.arrival_rate, c.kappa, c.adverse_impact
+    Q = c.max_inventory; qs = np.arange(-Q, Q + 1).astype(float)
+    has_signal = c.signal_beta != 0
+    sd = c.signal_eta / np.sqrt(2 * c.signal_theta) if has_signal else 1.0
+    ys = np.linspace(-y_width * sd, y_width * sd, n_y) if has_signal else np.zeros(1)
+    nq, ny = len(qs), len(ys)
+    gh_x, gh_w = np.polynomial.hermite_e.hermegauss(n_gh); gh_w = gh_w / gh_w.sum()
+    q = qs[:, None]; y = ys[None, :]; drift = c.signal_beta * y * dt
+    V = np.broadcast_to(-c.alpha * q**2, (nq, ny)).copy()
+    for n in range(c.n_steps - 1, -1, -1):
+        if has_signal:
+            y_next = y - c.signal_theta * y * dt + c.signal_eta * np.sqrt(dt) * gh_x[:, None, None]
+            EV = np.zeros((nq, ny))
+            for g in range(n_gh):
+                yn = np.clip(y_next[g, 0], ys[0], ys[-1])
+                EV += gh_w[g] * np.stack([np.interp(yn, ys, V[j]) for j in range(nq)])
+        else:
+            EV = V
+        def cont(shift, adverse):
+            idx = np.clip(np.arange(nq) + shift, 0, nq - 1); qn = qs[idx][:, None]
+            return qn * (drift + adverse) - c.phi * qn**2 * dt + EV[idx]
+        C0, Cb, Ca = cont(0, 0.0), cont(1, -eps), cont(-1, eps)
+        K = 2 * C0 - Cb - Ca
+        db, da = depth_fn(n, qs, ys)  # (nq, ny) each
+        db = np.clip(db, 0, c.max_depth); da = np.clip(da, 0, c.max_depth)
+        pb = lam * dt * np.exp(-k * db) * (qs < Q)[:, None]
+        pa = lam * dt * np.exp(-k * da) * (qs > -Q)[:, None]
+        V = C0 + pb * (db + Cb - C0) + pa * (da + Ca - C0) + pb * pa * K
+    j = Q
+    if ny == 1: return float(V[j, 0])
+    w = np.exp(-0.5 * (ys / sd) ** 2); return float(np.sum(w * V[j]) / w.sum())
+

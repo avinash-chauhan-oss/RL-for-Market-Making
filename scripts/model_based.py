@@ -36,6 +36,9 @@ def stats(summ):
     out = dict(objective=float(obj.mean()), objective_ci=float(1.96 * obj.std() / np.sqrt(len(obj))),
                pnl=float(pnl.mean()), pnl_sd=float(pnl.std()), mean_abs_q=float(summ["mean_abs_q"].mean()))
     out["sharpe"] = out["pnl"] / out["pnl_sd"]
+    k = max(1, int(0.05 * len(pnl)))
+    out["cvar_5"] = float(np.sort(pnl)[:k].mean())  # expected PnL in the worst 5% of episodes
+    out["map"] = out["mean_abs_q"]  # mean absolute position (Cartea & Jaimungal 2015)
     for g in GAMMAS:  # CARA certainty equivalent of terminal PnL
         out[f"ce_{g}"] = float(-(logsumexp(-g * pnl) - np.log(len(pnl))) / g)
     return out
