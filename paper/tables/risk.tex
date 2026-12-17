@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\caption{Alpha-signal setting under different inventory aversions $\phi$: criterion~\eqref{eq:objective}, mean and standard deviation of terminal PnL, and the certainty equivalent $-\gamma^{-1}\log\E[e^{-\gamma\,\mathrm{PnL}}]$ of terminal PnL under exponential utility with risk aversion $\gamma$. PPO: mean over seeds (10 at $\phi=0.5$, 5 otherwise). Bold: best certainty equivalent across all policies and all $\phi$ in the column.}
+\label{tab:risk}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+$\phi$ & Policy & Objective & PnL & PnL sd & CE, $\gamma=0.01$ & CE, $\gamma=0.05$ & CE, $\gamma=0.1$ \\
+\midrule
+0.1 & CJ & 67.45 & 68.2 & 18.4 & 66.5 & 58.2 & 26.9 \\
+ & First-order solution & 164.86 & 184.3 & 92.0 & 151.7 & 99.1 & 74.6 \\
+ & Exact optimum (DP) & 170.04 & 186.3 & 91.1 & \textbf{154.7} & 105.1 & 82.6 \\
+\addlinespace
+0.5 & CJ & 65.68 & 67.3 & 11.3 & 66.6 & 64.0 & 59.1 \\
+ & First-order solution & 126.32 & 159.8 & 73.9 & 139.5 & 107.8 & \textbf{92.6} \\
+ & Exact optimum (DP) & 126.71 & 164.0 & 77.4 & 141.9 & \textbf{108.2} & 92.5 \\
+ & PPO & 121.65 & 159.3 & 76.0 & 137.8 & 104.0 & 87.7 \\
+\addlinespace
+2 & CJ & 62.37 & 65.5 & 8.2 & 65.2 & 63.9 & 62.2 \\
+ & First-order solution & 84.16 & 102.2 & 27.2 & 98.9 & 90.5 & 84.4 \\
+ & Exact optimum (DP) & 84.53 & 106.0 & 31.1 & 101.8 & 92.0 & 85.3 \\
+ & PPO & 82.35 & 106.0 & 31.9 & 101.5 & 91.2 & 84.2 \\
+\addlinespace
+10 & CJ & 53.75 & 61.0 & 6.8 & 60.7 & 59.8 & 58.7 \\
+ & First-order solution & 59.12 & 70.7 & 9.2 & 70.3 & 68.7 & 67.0 \\
+ & Exact optimum (DP) & 59.58 & 72.3 & 9.5 & 71.9 & 70.3 & 68.6 \\
+ & PPO & 58.81 & 72.4 & 9.9 & 71.9 & 70.2 & 68.3 \\
+\addlinespace
+50 & CJ & 33.74 & 48.7 & 6.6 & 48.5 & 47.7 & 46.6 \\
+ & First-order solution & 34.73 & 51.1 & 6.8 & 50.8 & 49.9 & 48.8 \\
+ & Exact optimum (DP) & 35.46 & 53.8 & 6.5 & 53.6 & 52.8 & 51.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Model-based correction for the alpha signal. Panel A: expected objective as the signal strength $\beta$ varies (first-order solution with the true parameters; PPO: mean over 3 seeds, 10 at $\beta=10$). Panel B: the first-order solution built on a mis-estimated signal strength $\hat\beta$ or mean-reversion speed $\hat\theta$, evaluated in the market with $\beta=10$, $\theta=5$; in parentheses, the share of the optimum (126.71). PPO, which needs neither parameter, earns 121.65 (96.0\%).}
+\label{tab:modelbased}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\emph{A. Signal strength}}\\
+$\beta$ & CJ & First-order solution & PPO & Exact optimum (DP) \\
+\midrule
+5 & 65.62 & 81.27 & 79.63 & 81.39 \\
+10 & 65.68 & 126.32 & 121.65 & 126.71 \\
+20 & 65.79 & 257.35 & 252.82 & 258.92 \\
+40 & 66.02 & 549.91 & 549.03 & 561.07 \\
+\midrule
+\multicolumn{5}{l}{\emph{B. Mis-estimated parameters (true $\beta=10$, $\theta=5$)}}\\
+Assumed & \multicolumn{2}{r}{Objective} & \multicolumn{2}{r}{Share of optimum} \\
+\midrule
+$\hat\beta=5$ & \multicolumn{2}{r}{111.15} & \multicolumn{2}{r}{87.7\%} \\
+$\hat\beta=7.5$ & \multicolumn{2}{r}{122.06} & \multicolumn{2}{r}{96.3\%} \\
+$\hat\beta=10$ & \multicolumn{2}{r}{126.32} & \multicolumn{2}{r}{99.7\%} \\
+$\hat\beta=12.5$ & \multicolumn{2}{r}{125.65} & \multicolumn{2}{r}{99.2\%} \\
+$\hat\beta=15$ & \multicolumn{2}{r}{122.19} & \multicolumn{2}{r}{96.4\%} \\
+$\hat\beta=20$ & \multicolumn{2}{r}{112.27} & \multicolumn{2}{r}{88.6\%} \\
+$\hat\theta=2.5$ & \multicolumn{2}{r}{126.35} & \multicolumn{2}{r}{99.7\%} \\
+$\hat\theta=10$ & \multicolumn{2}{r}{123.19} & \multicolumn{2}{r}{97.2\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

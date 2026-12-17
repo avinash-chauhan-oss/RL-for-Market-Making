@@ -45,6 +45,11 @@ python scripts/aggregate.py && python scripts/aggregate.py --latex
 python scripts/transfer.py
 python scripts/sanity_table.py
 python scripts/figures.py
+# journal revision: model-based corrections, risk and the screening diagnostic
+scripts/queue_risk.sh              # PPO on the signal setting at phi = 2 and 10 (5 seeds each)
+python scripts/model_based.py      # first-order alpha and impact-aware closed forms, parameter error, CARA certainty equivalents
+python scripts/screen.py           # attainable gain vs PPO gain over all settings with a DP optimum
+python scripts/revision_tables.py && python scripts/revision_figures.py
 ```
 
 Competing market makers:
