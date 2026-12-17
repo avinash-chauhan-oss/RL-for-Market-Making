@@ -43,7 +43,7 @@ PPO on replay & $1.5\times10^7$ steps, 256 parallel episodes, $[64,64]$ MLP, \\
  & log-std init $-1$, learning rate $3\times10^{-4}$, 10 epochs, GAE $\lambda=0.95$, $\gamma=1$ \\
 PPO observation & $q/\bar q$, time, signal, volatility, trade intensity, spread \\
 Training augmentation & price-reflected copy of every training day \\
-Hyperparameter selection & train 4--14 March, validate 15--17 March; 4 configurations \\
+Hyperparameter selection & train 4--14 March, validate 15--17 March; 4 configurations; final agents retrained on 4--17 March \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -66,9 +66,9 @@ The DP oracle of Section~\ref{sec:dp} is validated the same way. Its computed va
 \FloatBarrier
 \section{Replay results for every fill rule and rebate}
 \label{app:replay}
-Table~\ref{tab:replay_full} reports the held-out objective (US cents per one-minute episode) of the model-based and heuristic baselines under the conservative trade-through rule and the optimistic at-the-price rule, for maker rebates from 0 to 1 basis point. ``Net of rebate'' variants move both quotes towards the mid by the rebate. PPO trained in the calibrated simulator was trained without a rebate and is therefore evaluated at 0\,bp only; PPO trained on replay was run at 0, 0.5 and 1\,bp under the trade-through rule and at 0\,bp under the at-the-price rule.
+Table~\ref{tab:replay_full} reports the held-out objective (US cents per one-minute episode) of the model-based and heuristic baselines under the conservative trade-through rule and the optimistic at-the-price rule, for maker fees of 2 and 1 basis points (trade-through rule only) and maker rebates from 0 to 1 basis point. ``Net of rebate'' variants move both quotes towards the mid by the rebate, or away from it by the fee. PPO trained in the calibrated simulator was trained without a rebate and is therefore evaluated at 0\,bp only; PPO trained on replay was run at the 2 and 1\,bp fees and at 0, 0.5 and 1\,bp rebates under the trade-through rule, and at 0\,bp under the at-the-price rule.
 
-One entry stands out: under the at-the-price rule with a 1\,bp rebate, the calibrated DP with signal, moved in by the rebate, earns 6.91\,USD per episode, fifteen times more than any other strategy. It quotes about 3.5\,USD from the mid, inside the 6.7\,USD per BTC that the rebate pays per fill, skews its quotes with the signal, and trades 90 times per episode. Under the at-the-price rule it is filled by every trade that prints at its price, which in a real book would require being at the front of the queue at that level. The number is therefore an artefact of the optimistic fill rule rather than an achievable profit, and it illustrates why we treat the trade-through rule as the main specification.
+One entry stands out: under the at-the-price rule with a 1\,bp rebate, the calibrated DP with signal, moved in by the rebate, earns 6.91\,USD per episode, about six times more than the next best strategy in the table (the empirical DP, 1.16\,USD) and fifteen times more than CJ net of the rebate. It quotes about 3.5\,USD from the mid, inside the 6.7\,USD per BTC that the rebate pays per fill, skews its quotes with the signal, and trades 90 times per episode. Under the at-the-price rule it is filled by every trade that prints at its price, which in a real book would require being at the front of the queue at that level. The number is therefore an artefact of the optimistic fill rule rather than an achievable profit, and it illustrates why we treat the trade-through rule as the main specification.
 
 \begin{table}[!htbp]
 \centering
@@ -91,6 +91,18 @@ Figure~\ref{fig:curves} shows the objective of PPO and SAC during training (two 
 \end{figure}
 
 \FloatBarrier
+\section{Fill clustering and volatility}
+\label{app:cluster}
+Figure~\ref{fig:replay}b could reflect volatility clustering alone: if fills were independent given the volatility regime, a fill would still predict further fills, because it signals a volatile period. To separate the two, we compute the realised absolute mid change over the 60 seconds ending at each bar, assign each bar to a decile of this measure (training days), and compare the probability of a fill $\ell$ bars after a bid fill with the average unconditional fill probability of the deciles in which those later bars fall. Figure~\ref{fig:cluster} shows both ratios. Conditioning on volatility lowers the ratio by a factor of three to four, so volatility accounts for part of the clustering. Most of it remains: ten seconds after a fill, another fill at the same depth is 2.6, 8.2 and 32 times more likely than the volatility decile alone predicts, at depths of 5, 10 and 20\,USD. Fills therefore cluster beyond what a model with stochastic volatility and independent fills would produce, which is what self-exciting arrival models capture \citep{cartea2018mutually,bacry2015hawkes}. Deciles are a coarse control: volatility still varies widely within the top decile, where most fills far from the mid occur, so finer conditioning would attribute more of the clustering to volatility. For the models in this paper the distinction matters little, because none of them has a volatility state at all.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/replay_cluster.pdf}
+\caption{Fill clustering on the training days, trade-through fills. (a) Probability of a bid fill $\ell$ seconds after a bid fill at the same depth, relative to the unconditional fill probability (as in Figure~\ref{fig:replay}b). (b) The same probability relative to the fill probability in the decile of trailing 60-second volatility of the later bar.}
+\label{fig:cluster}
+\end{figure}
+
+\FloatBarrier
 \section{Reproducibility}
-All code, configuration and evaluation scripts are available at \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
+All code, configuration and evaluation scripts are available at\\ \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
 \FloatBarrier

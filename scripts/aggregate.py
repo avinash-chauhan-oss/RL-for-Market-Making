@@ -117,10 +117,12 @@ def latex_table():
         if key == "AS":
             return next((v for k, v in rows.items() if k.startswith("A-S")), None)
         if key == "corr":
-            return next((v for k, v in rows.items() if k.startswith("CJ +") or k.startswith("CJ oracle")), None)
+            return next((v for k, v in rows.items() if k.startswith("CJ +")), None)
+        if key == "cjoracle":
+            return rows.get("CJ oracle (true kappa)")
         return rows.get(key)
     spec = [("Closed-form CJ", "CJ (closed form)"), ("Avellaneda--Stoikov (tuned $\\gamma$)", "AS"),
-            ("Fixed depth $1/\\kappa$", "Fixed depth 1/kappa"), ("Hand-crafted correction$^a$", "corr"),
+            ("Fixed depth $1/\\kappa$", "Fixed depth 1/kappa"), ("Hand-crafted correction$^a$", "corr"), ("CJ with true $\\kappa'$ (oracle)", "cjoracle"),
             ("PPO (10 seeds)", "PPO"), ("SAC, $3\\times10^5$ steps (5 seeds)", "SAC"), ("SAC, $10^6$ steps (5 seeds)", "SAC (1M steps)"), ("PPO, sees pending quotes", "PPO (sees pending quotes)"),
             ("Exact optimum (DP oracle)", "DP optimum (oracle)")]
     L = ["\\begin{tabular}{l" + "r" * len(cols) + "}", "\\toprule",

@@ -1,11 +1,11 @@
-"""paper/tables/replay.tex: held-out replay results (Mar 18-30) by maker rebate, trade-through fills."""
+"""paper/tables/replay.tex: held-out replay results (Mar 18-30) by maker fee or rebate, trade-through fills."""
 import glob, json, sys
 from pathlib import Path
 import numpy as np
 from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "results" / "replay"
-REB = [0.0, 0.5, 1.0]
+REB = [-2.0, 0.0, 1.0]  # negative = maker fee
 
 
 def ppo(pattern):
@@ -29,15 +29,15 @@ def cell(r):
 
 
 rows = [("Calibrated CJ", lambda b, rb: b["CJ (calibrated)"]),
-        ("\\quad quotes moved in by the rebate", lambda b, rb: b.get("CJ (calibrated) net of rebate")),
+        ("\\quad quotes shifted by the fee or rebate", lambda b, rb: b.get("CJ (calibrated) net of rebate")),
         ("Calibrated DP with signal", lambda b, rb: b["DP + signal (calibrated)"]),
-        ("\\quad quotes moved in by the rebate", lambda b, rb: b.get("DP + signal (calibrated) net of rebate")),
+        ("\\quad quotes shifted by the fee or rebate", lambda b, rb: b.get("DP + signal (calibrated) net of rebate")),
         ("Empirical DP (measured fills and markouts)", lambda b, rb: b["Empirical DP (fills + markouts)"]),
         ("Fixed depth, tuned on training days", lambda b, rb: next(v for k, v in b.items() if k.startswith("Fixed"))),
         ("PPO trained in calibrated simulator$^b$", lambda b, rb: ppo("sim2real_s[0-9].json") if rb == 0 else None),
         ("PPO trained on replay", lambda b, rb: ppo(f"ppo_through_rb{rb:g}_rich_s[0-9].json"))]
 L = ["\\begin{tabular}{l" + "rr" * len(REB) + "}", "\\toprule",
-     " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{Rebate {rb:g} bp}}" for rb in REB) + " \\\\",
+     " & " + " & ".join("\\multicolumn{2}{c}{" + ("Maker fee %g bp" % -rb if rb < 0 else ("No fee or rebate" if rb == 0 else "Rebate %g bp" % rb)) + "}" for rb in REB) + " \\\\",
      " ".join(f"\\cmidrule(lr){{{2+2*i}-{3+2*i}}}" for i in range(len(REB))),
      "Policy & " + " & ".join(["Objective & Fills"] * len(REB)) + " \\\\", "\\midrule"]
 for lab, f in rows:

@@ -37,7 +37,7 @@ def main_figure():
     order = ["base", "jumps", "latency", "kappa_mis", "adverse", "signal"]
     order = [o for o in order if o in table]
     fig, ax = plt.subplots(figsize=(6.0, 3.2))
-    series = [("A-S (tuned)", "AS", "s"), ("Hand-crafted CJ correction", "model", "D"), ("PPO", "PPO", "o"), ("SAC (300k steps)", "SAC", "^"), ("SAC (1M steps)", "SAC1M", "v"),
+    series = [("A-S (tuned)", "AS", "s"), ("Hand-crafted CJ correction", "model", "D"), ("PPO", "PPO", "o"), ("SAC ($3\\times10^5$ steps)", "SAC", "^"), ("SAC ($10^6$ steps)", "SAC1M", "v"),
               ("Exact optimum (DP oracle)", "DP", "o")]
     offsets = [-0.3, -0.15, 0.0, 0.15, 0.3, 0.0]  # the oracle sits on the PPO row as an open ring
     for (lab, key, mk), off in zip(series, offsets):
@@ -70,7 +70,7 @@ def main_figure():
         elif xs:
             ax.errorbar(xs, ys, xerr=es, fmt=mk, ms=5, color=C[key], ecolor=C[key], elinewidth=1, capsize=0, label=lab)
     ax.axvline(0, color=C["CJ"], lw=0.8)
-    ax.text(0.3, len(order) - 0.45, "closed-form CJ", fontsize=7.5, color=C["CJ"], va="bottom")
+    ax.text(1.0, len(order) - 0.5, "closed-form CJ", fontsize=7.5, color=C["CJ"], va="bottom", ha="left")
     ax.set_yticks(range(len(order)), [LABEL[o] for o in order])
     ax.set_ylim(-0.6, len(order) - 0.2)
     ax.set_xlabel("Objective relative to closed-form CJ (%)")
@@ -167,7 +167,7 @@ def sweep_figure():
     titles = {"adverse_impact": "Adverse impact $\\varepsilon$", "latency": "Latency $\\ell$ (steps)",
               "signal_beta": "Signal strength $\\beta$", "kappa": "True fill decay $\\kappa'$"}
     keys = [k for k in [("adverse", "adverse_impact"), ("latency", "latency"), ("signal", "signal_beta"), ("kappa_mis", "kappa")] if k in groups]
-    fig, axes = plt.subplots(1, len(keys), figsize=(7.0, 2.2))
+    fig, axes = plt.subplots(1, len(keys), figsize=(7.0, 2.3))
     import dataclasses
     for ax, (preset, key) in zip(np.atleast_1d(axes), keys):
         vals = sorted(groups[(preset, key)])
@@ -184,9 +184,13 @@ def sweep_figure():
         ax.errorbar(vals, gains, yerr=errs, fmt="o-", color=C["PPO"], ms=4, lw=1.2, elinewidth=1, capsize=0, label="PPO")
         ax.axhline(0, color=C["CJ"], lw=0.8)
         ax.set_xlabel(titles[key])
-    np.atleast_1d(axes)[0].set_ylabel("Objective vs CJ (%)")
-    np.atleast_1d(axes)[0].legend(fontsize=7, loc="lower left")
-    fig.tight_layout()
+        if key == "latency":
+            ax.set_xticks(vals)
+    for ax in np.atleast_1d(axes):
+        ax.set_ylabel("Objective vs CJ (%)", fontsize=8)
+    h, l = np.atleast_1d(axes)[0].get_legend_handles_labels()
+    fig.legend(h, l, fontsize=7.5, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.06))
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(FIG / "sweeps.pdf")
     fig.savefig(FIG / "sweeps.png", dpi=200)
 

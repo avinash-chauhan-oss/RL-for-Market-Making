@@ -39,8 +39,12 @@ if __name__ == "__main__":
     depths = np.round(np.arange(0.0, 0.301, 0.02), 3)
     px = float(np.median(tr["mid"]))
     calib_done = False
-    for rule in ["through", "at"]:
-        for rb in [0.0, 0.25, 0.5, 1.0]:
+    # optional: python scripts/replay_baselines.py RULE RB [RB ...]  (e.g. through -1 -2 for maker fees)
+    rules = [sys.argv[1]] if len(sys.argv) > 2 else ["through", "at"]
+    rebates = [float(x) for x in sys.argv[2:]] if len(sys.argv) > 2 else [0.0, 0.25, 0.5, 1.0]
+    calib_done = len(sys.argv) > 2
+    for rule in rules:
+        for rb in rebates:
             cfg = make_cfg(rb, rule)
             sim, info = calibrate(tr, cfg, sig)
             if not calib_done:
@@ -48,7 +52,7 @@ if __name__ == "__main__":
             reb = rb * 1e-4 * px
             pols = {"CJ (calibrated)": CarteaJaimungalPolicy(without_signal(sim)),
                     "DP + signal (calibrated)": DPPolicy(sim)}
-            if rb > 0:
+            if rb != 0:  # move quotes in by a rebate, or out by a fee
                 pols = {**pols, **{k + " net of rebate": Shift(v, reb) for k, v in pols.items()}}
             pb, pa, mb, ma = measure_fill_markout(tr, depths, h=10, rule=rule)
             pols["Empirical DP (fills + markouts)"] = EmpiricalDPPolicy(cfg.n_steps, cfg.phi, cfg.alpha, cfg.max_inventory,
