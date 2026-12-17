@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Misspecification & None & Latency & Fill decay & Adverse sel. & Signal \\
+\midrule
+Closed-form CJ & 1.411 \scriptsize{(+0.0\%)} & 1.404 \scriptsize{(+0.0\%)} & 1.917 \scriptsize{(+0.0\%)} & 1.267 \scriptsize{(+0.0\%)} & 1.398 \scriptsize{(+0.0\%)} \\
+Model-based correction & -- & -- & -- & 1.286 \scriptsize{(+1.4\%)} & 1.553 \scriptsize{(+11.1\%)} \\
+CJ with true $\kappa'$ (oracle) & -- & -- & 2.027 \scriptsize{(+5.8\%)} & -- & -- \\
+PPO (5 seeds) & 1.337 \scriptsize{($-$5.3\%)} & 1.313 \scriptsize{($-$6.4\%)} & 1.995 \scriptsize{(+4.1\%)} & 1.211 \scriptsize{($-$4.4\%)} & 1.424 \scriptsize{(+1.8\%)} \\
+Exact optimum (DP oracle) & 1.411 \scriptsize{(+0.0\%)} & -- & 2.028 \scriptsize{(+5.8\%)} & 1.286 \scriptsize{(+1.4\%)} & 1.552 \scriptsize{(+11.0\%)} \\
+\bottomrule
+\end{tabular}

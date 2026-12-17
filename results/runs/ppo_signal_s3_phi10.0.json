@@ -1,0 +1,60 @@
+{
+  "args": {
+    "algo": "ppo",
+    "preset": "signal",
+    "seed": 3,
+    "steps": 5000000,
+    "n_envs": 64,
+    "eval_episodes": 20000,
+    "tag": "_phi10.0",
+    "set": [
+      "phi=10.0"
+    ]
+  },
+  "train_sec": 164.11271500587463,
+  "eval": {
+    "objective": 59.249841152028544,
+    "pnl": 71.04230315202847,
+    "terminal_q": 0.142,
+    "fills_bid": 46.35325,
+    "fills_ask": 46.21125,
+    "mean_abs_q": 0.799414,
+    "mean_depth_bid": 0.8039258266786039,
+    "mean_depth_ask": 0.8244274906432333,
+    "objective_se": 0.05015539216281748,
+    "pnl_std": 9.143905725128256,
+    "pnl_se": 0.06465717744768684,
+    "terminal_abs_q": 0.8203,
+    "n_episodes": 20000
+  },
+  "config": {
+    "terminal_time": 1.0,
+    "n_steps": 200,
+    "s0": 100.0,
+    "sigma": 2.0,
+    "arrival_rate": 140.0,
+    "kappa": 1.5,
+    "max_depth": 4.0,
+    "phi": 10.0,
+    "alpha": 0.01,
+    "max_inventory": 20,
+    "initial_inventory": 0,
+    "signal_beta": 10.0,
+    "signal_theta": 5.0,
+    "signal_eta": 5.0,
+    "jump_rate": 0.0,
+    "jump_std": 0.0,
+    "adverse_impact": 0.0,
+    "latency": 0,
+    "obs_pending": false,
+    "randomize": false,
+    "rand_kappa": [
+      0.75,
+      2.0
+    ],
+    "rand_adverse": [
+      0.0,
+      0.3
+    ]
+  }
+}

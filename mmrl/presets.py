@@ -23,3 +23,18 @@ PRESETS = {
 
 # parameters the *closed-form baseline* assumes (it always believes the base model)
 BASELINE_ASSUMED = dict(kappa=1.5, arrival_rate=140.0)
+
+# Reference model calibrated to Binance BTCUSDT perpetuals, 4-17 March 2024 (training days; Table 7):
+# one step = 100 ms, one episode = 60 s, price unit = 100 USD per BTC, inventory unit = 0.01 BTC,
+# so one unit of the objective is one US dollar.
+BTC = dict(terminal_time=600.0, n_steps=600, s0=700.0, sigma=0.0257, arrival_rate=0.034, kappa=10.4,
+           max_depth=0.30, phi=1e-5, alpha=1e-3, max_inventory=20)
+BTC_SIGNAL = dict(signal_beta=1.0, signal_theta=0.108, signal_eta=0.0022)  # calibrated OU signal (R2 = 3.4%)
+PRESETS.update({
+    "btc_base": MMConfig(**BTC),
+    "btc_signal": MMConfig(**BTC, **BTC_SIGNAL),
+    "btc_adverse": MMConfig(**BTC, adverse_impact=0.5 * 0.0257),  # impact of half a step's volatility per fill
+    "btc_latency": MMConfig(**BTC, latency=3),  # 300 ms
+    "btc_kappa_mis": MMConfig(**{**BTC, "kappa": 0.7 * 10.4}),  # fills decay 30% more slowly than the fitted curve
+})
+BTC_ASSUMED = dict(kappa=10.4, arrival_rate=0.034)

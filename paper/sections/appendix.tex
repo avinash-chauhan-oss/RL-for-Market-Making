@@ -103,6 +103,52 @@ Figure~\ref{fig:replay}b could reflect volatility clustering alone: if fills wer
 \end{figure}
 
 \FloatBarrier
+\section{Model-based corrections}
+\label{app:modelbased}
+Both corrections solve the continuous-time version of the control problem of Section~\ref{sec:model} with the misspecified effect included. With an optimal value $W+h$, the depths that maximise $e^{-\kappa\delta}(\delta + c)$ are $\delta^*=\kappa^{-1}-c$ (clipped at zero), with maximised value $(\kappa e)^{-1}e^{\kappa c}$.
+
+\paragraph{Alpha signal.} With midprice drift $\beta Y_t$ and $dY_t=-\theta Y_t\,dt+\eta\,dB_t$ observed, the HJB equation for $h(t,q,y)$ is
+\[
+\partial_t h + \beta y q - \phi q^2 - \theta y\,\partial_y h + \tfrac12\eta^2\partial_{yy}h + \frac{\lambda}{\kappa e}\Big(e^{\kappa(h(t,q+1,y)-h(t,q,y))} + e^{\kappa(h(t,q-1,y)-h(t,q,y))}\Big)=0,
+\]
+with $h(T,q,y)=-\alpha q^2$ and the bid (ask) term dropped at $q=\bar q$ ($q=-\bar q$). Following the expansion approach of \citet{cartea2014buylow}, write $h=h_0(t,q)+y\,g(t,q)+O(y^2)$. At order zero $h_0$ is the CJ solution $\kappa^{-1}\log\omega_q(t)$. At order one,
+\[
+\partial_t g + \beta q - \theta g + \lambda e^{-1}\Big(\tfrac{\omega_{q+1}}{\omega_q}\big(g(q+1)-g(q)\big) + \tfrac{\omega_{q-1}}{\omega_q}\big(g(q-1)-g(q)\big)\Big)=0,\qquad g(T,\cdot)=0,
+\]
+a linear system of ODEs with time-dependent coefficients. We integrate it backwards on a grid ten times finer than the simulator's, with an exponential integrator that freezes the coefficients at each sub-step's midpoint (the system is stiff when $\phi$ is large). The first-order depths are
+\[
+\delta^{b} = \delta^{b}_{\text{CJ}} - y\big(g(t,q+1)-g(t,q)\big),\qquad \delta^{a} = \delta^{a}_{\text{CJ}} - y\big(g(t,q-1)-g(t,q)\big).
+\]
+When $\phi=\alpha=0$ and there are no inventory limits, $\omega$ is constant in $q$, the coefficient ratios equal one, and $g=\beta q(1-e^{-\theta(T-t)})/\theta$ solves the system; the correction is then exactly the naive signal skew of Section~\ref{sec:baselines}. Inventory aversion shrinks the skew, which is what the naive correction misses: in the reference signal setting at $t=T/2$ and $q=0$, the first-order skew is $0.58\,y$ against $1.84\,y$ for the naive one, and the exact optimum's is $0.57\,y$ for small $y$.
+
+\paragraph{Adverse selection with a known impact.} If every fill moves the midprice against the maker by $\varepsilon$, a bid fill changes marked-to-market wealth by $\delta^b-(q+1)\varepsilon$ and an ask fill by $\delta^a+(q-1)\varepsilon$. The HJB equation keeps the CJ form,
+\[
+\partial_t h - \phi q^2 + \frac{\lambda}{\kappa e}\Big(e^{\kappa(h(q+1)-h(q)-(q+1)\varepsilon)} + e^{\kappa(h(q-1)-h(q)+(q-1)\varepsilon)}\Big)=0,
+\]
+and the substitution $h=\kappa^{-1}\log\omega$ again linearises it: $\partial_t\omega + A_\varepsilon\omega=0$, where $A_\varepsilon$ has diagonal $-\phi\kappa q^2$ and off-diagonal entries $\lambda e^{-1}e^{-\kappa(q+1)\varepsilon}$ (towards $q+1$) and $\lambda e^{-1}e^{\kappa(q-1)\varepsilon}$ (towards $q-1$). Hence $\omega(t)=e^{A_\varepsilon(T-t)}z$ in closed form, and
+\[
+\delta^{b} = \kappa^{-1} + h(q)-h(q+1)+(q+1)\varepsilon,\qquad \delta^{a} = \kappa^{-1} + h(q)-h(q-1)-(q-1)\varepsilon .
+\]
+The impact therefore widens the quote that would build inventory and tightens the one that would unwind it, by an amount proportional to the inventory.
+
+\input{tables/modelbased}
+
+\FloatBarrier
+\section{Proof of Proposition~\ref{prop:quadratic}}
+\label{app:proof}
+Restrict $\delta$ to the states reached with positive probability; depths elsewhere do not affect $J$. By the implicit function theorem applied to $J_\delta(\delta,\theta)=0$ at $(\delta^*(0),0)$, where $J_{\delta\delta}$ is invertible, there is a $C^1$ branch of interior maximisers $\delta^*(\theta)$ near $\theta=0$ with $\delta^{*\prime}(0)=-J_{\delta\delta}^{-1}J_{\delta\theta}$; by uniqueness and continuity it is the optimum for small $|\theta|$. Write $h(\theta)=\delta^*(0)-\delta^*(\theta) = -\theta\,\delta^{*\prime}(0)+o(\theta)$. A second-order Taylor expansion of $J(\cdot,\theta)$ around $\delta^*(\theta)$ gives
+\[
+J(\delta^*(0),\theta) = J(\delta^*(\theta),\theta) + J_\delta(\delta^*(\theta),\theta)^{\!\top}h + \tfrac12\,h^{\!\top}J_{\delta\delta}(\delta^*(\theta),\theta)\,h + o(|h|^2).
+\]
+The first-order term vanishes because $\delta^*(\theta)$ is an interior maximiser. By continuity, $J_{\delta\delta}(\delta^*(\theta),\theta)$ converges to $J_{\delta\delta}(\delta^*(0),0)$ as $\theta\to0$. Hence
+\[
+\Delta V(\theta) = -\tfrac12\,h^{\!\top}J_{\delta\delta}\,h + o(\theta^2) = \tfrac12\,\theta^2\,\delta^{*\prime}(0)^{\!\top}\big(-J_{\delta\delta}\big)\,\delta^{*\prime}(0) + o(\theta^2),
+\]
+and $c\ge0$ because $-J_{\delta\delta}$ is positive definite. \qed
+
+In the simulator, $J$ is the expectation of a finite sum of rewards over a finite-state Markov chain whose transition probabilities are products of $\lambda\Delta t\,e^{-\kappa\delta}$ terms and Gaussian (or Gauss--Hermite) integrals that depend smoothly on $\theta$; $J$ is therefore smooth in $(\delta,\theta)$. Interiority holds at $\theta=0$ for the reference parameters except at the inventory limits, where the quote on the blocked side is never filled and drops out. The quotes cease to be interior for large signals ($\beta\ge20$ in Figure~\ref{fig:quadratic}), which is where the quadratic over-predicts.
+
 \section{Reproducibility}
-All code, configuration and evaluation scripts are available at\\ \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline.
+\label{app:repro}
+All code, configuration and evaluation scripts are available at\\ \url{https://github.com/avinash-chauhan-oss/RL-for-Market-Making}. Each PPO run ($5\times10^6$ steps) takes 2--3 minutes on one CPU core; the complete set of simulator experiments runs in a few hours on a 4-core machine. The replay data are rebuilt from Binance's public archive (\url{https://data.binance.vision}) by the released pipeline. For the calibrated simulator of Section~\ref{sec:btcsim}, fills are sparse and the per-update gradient is noisy. Pilot PPO runs (seed 0) with the default 64 environments quoted about 30\% wider than the optimum and missed the signal: with the signal they scored 1.31 after $5\times10^6$ steps and 1.32 after $2\times10^7$, below closed-form CJ (1.40). With 256 environments and $2\times10^7$ steps, which quadruples the batch per update, the same pilot scored 1.42, and we used that configuration for all seeds (the pilot runs are included in the repository).
 \FloatBarrier

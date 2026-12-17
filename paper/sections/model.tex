@@ -38,7 +38,7 @@ Each experiment changes one ingredient of the reference model. The CJ baseline i
   \item[Mis-calibrated fills.] The simulator uses fill decay $\kappa' \ne \kappa$; CJ still uses $\kappa$.
   \item[Jumps (control).] The midprice also has compound-Poisson jumps with rate $\nu$ and $\mathcal{N}(0,s^2)$ sizes \citep{merton1976}. Because jumps have zero mean and criterion~\eqref{eq:objective} is linear in price, CJ remains optimal; this setting tests whether RL produces spurious gains.
 \end{description}
-For the signal and adverse-selection settings we also report a model-based correction of CJ that a practitioner could write by hand (Section~\ref{sec:baselines}), so that RL is compared with more than an uninformed benchmark.
+For the signal and adverse-selection settings we also report two corrections of CJ (Section~\ref{sec:baselines}): a naive one a practitioner could write by hand, and the model-based one obtained by re-solving the control problem with the effect included and its parameters known, so that RL is compared with more than an uninformed benchmark.
 
 \subsection{Parameters}
 Following \citet{avellaneda2008} and mbt-gym \citep{jerome2023mbtgym}, we use $T=1$, $N=200$, $S_0=100$, $\sigma=2$, $\lambda=140$, $\kappa=1.5$, $\bar q=20$, $\phi=0.5$ and $\alpha=0.01$. Misspecification parameters are listed in Table~\ref{tab:params} (Appendix).
