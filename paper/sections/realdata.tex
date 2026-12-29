@@ -12,6 +12,41 @@ At each 100\,ms step the agent posts a bid and an ask on the 0.10\,USD tick grid
 
 \paragraph{Reinforcement learning.} PPO is trained directly on the replay of the training days, with random episode start times. Two adjustments proved necessary. First, BTC rose 8\% over the training period, and an agent that learns to hold inventory long earns spurious profits in training; we therefore augment the training set with a price-reflected copy of every day (rallies become sell-offs and buyers become sellers), which removes the drift without changing spreads or fill statistics. Second, besides the inventory, time and signal used in the simulator, the agent observes three standardised context features: recent volatility, trade intensity, and the spread. We also train PPO in the calibrated simulator and deploy it on the replay without further training (sim-to-real).
 
+\subsection{The controlled study at calibrated parameters}
+\label{sec:btcsim}
+Before running the replay we ask what the controlled analysis predicts at these parameters. The calibrated reference model (Table~\ref{tab:btccal}) has an episode of one minute in 600 steps of 100\,ms, a price unit of 100\,USD and an inventory unit of one 0.01\,BTC lot, so the objective is in US dollars per episode. It differs from the reference model of Section~\ref{sec:model} mainly in that fills are sparse: at the closed-form depth of about 9.9\,USD a quote is filled with probability of about 1\% per step. Around this model we repeat the misspecification grid with calibrated sizes: the fitted alpha signal, adverse selection of half a step's volatility per fill, a latency of three steps (300\,ms), and a fill decay 30\% weaker than the modeller assumes (the trade-through fill curve of Figure~\ref{fig:replay}a decays more slowly than the exponential away from the touch). The closed form always uses the calibrated $\kappa$ and $\lambda$. Table~\ref{tab:btc} reports the results; PPO uses 256 parallel environments and $2\times10^7$ steps, chosen on two pilot runs (Appendix~\ref{app:repro}).
+
+\begin{table}[t]
+\centering
+\caption{Reference model calibrated to BTCUSDT perpetuals (training days 4--17 March 2024). Units: time step 100\,ms, price unit 100\,USD, inventory unit 0.01\,BTC.}
+\label{tab:btccal}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Source \\
+\midrule
+Episode, steps & 60\,s, 600 & fixed \\
+Volatility $\sigma$ & 0.0257 per step$^{1/2}$ (2.57\,USD) & 100\,ms mid changes \\
+Arrival rate $\lambda$ & 0.034 per step and side & trade-through fit, 2--30\,USD \\
+Fill decay $\kappa$ & 10.4 per unit (0.104 per USD) & trade-through fit, 2--30\,USD \\
+Signal $(\beta,\theta,\eta)$ & $(1,\ 0.108,\ 0.0022)$ & OU fit to predicted mid change, $R^2=3.4\%$ \\
+Penalties $(\phi,\alpha)$, inventory cap & $(10^{-5},\ 10^{-3})$, 20 lots & chosen (near risk-neutral) \\
+Maximum depth & 0.30 (30\,USD) & replay quoting range \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The controlled study at the calibrated parameters: expected objective (USD per one-minute episode, 20{,}000 episodes; PPO: mean over seeds) and change relative to closed-form CJ. The closed form and the model-based corrections use the calibrated $\kappa$ and $\lambda$. Model-based correction: first-order alpha solution for the signal, exact impact-aware CJ for adverse selection. There is no DP optimum with latency.}
+\label{tab:btc}
+\scriptsize
+\input{tables/btc}
+\end{table}
+
+Three findings stand out. First, the attainable gains are small. The exact optimum improves on the closed form by 1.4\% under adverse selection, 5.8\% when the fill decay is mis-estimated, and 11\% with the fitted signal; in absolute terms the largest gain is 15 cents per minute. Second, PPO's own shortfall is larger here than in the reference model. Without misspecification it reaches 94.7\% of the optimum ($1.337\pm0.025$ against 1.411, 5 seeds), because with about 15 fills per episode the reward is sparse and the policy gradient noisy; PPO quotes wider than the optimum and trades about 11 times per episode instead of 15. Its shortfall of 7.4 cents is therefore the threshold of Proposition~\ref{prop:quadratic} and the screen of Section~\ref{sec:discussion}, and the screen sorts the grid correctly. Where the attainable gain is below it (adverse selection, 1.8 cents, and latency), PPO loses 4--6\% to the closed form. Where it is above it, PPO beats the closed form: by 4.1\% ($1.995\pm0.009$) under the mis-estimated fill decay, capturing 70\% of the attainable gain, and by 1.8\% ($1.424\pm0.019$) with the signal, capturing only 17\%, because the signal must be learned on top of the sparse fill rewards. In both cases the model-based alternative is better still: re-estimating $\kappa$ or solving the first-order alpha problem recovers the whole gain. Third, the model's own prediction is far from the replay. At these parameters the closed form expects to earn 1.41\,USD per episode; on the held-out replay without a rebate it loses 0.23\,USD (Table~\ref{tab:replay}). The gap of 1.64\,USD is ten times the largest attainable gain within the model, so the misspecifications we can parameterise are not the ones that matter on this market. The replay results below locate the dominant one in the dynamics of fills.
+
 \subsection{Results}
 
 The practitioner's summary comes first: on this venue, whether passive quoting is profitable is decided by the fee and rebate structure and by how strongly adverse selection clusters in time, not by refinements of the quoting formula. Every strategy we test loses money at the standard maker fee and without a rebate; only with a rebate does passive quoting pay, and the best strategies there are simple ones.

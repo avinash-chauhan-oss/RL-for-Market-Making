@@ -22,7 +22,7 @@ from mmrl.evaluate import rollout, summarise  # noqa: E402
 
 FIG = ROOT / "paper" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
-C = {"PPO": "#257de0", "SAC": "#f47230", "SAC1M": "#b5470f", "model": "#00b894", "AS": "#8a8a8a", "CJ": "#222222"}
+C = {"PPO": "#257de0", "SAC": "#f47230", "SAC1M": "#b5470f", "model": "#00b894", "AS": "#8a8a8a", "CJ": "#222222", "mb": "#7a5af5"}
 plt.rcParams.update({
     "font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "axes.grid": True, "grid.color": "#e6e6e6",
@@ -37,9 +37,9 @@ def main_figure():
     order = ["base", "jumps", "latency", "kappa_mis", "adverse", "signal"]
     order = [o for o in order if o in table]
     fig, ax = plt.subplots(figsize=(6.0, 3.2))
-    series = [("A-S (tuned)", "AS", "s"), ("Hand-crafted CJ correction", "model", "D"), ("PPO", "PPO", "o"), ("SAC ($3\\times10^5$ steps)", "SAC", "^"), ("SAC ($10^6$ steps)", "SAC1M", "v"),
+    series = [("A-S (tuned)", "AS", "s"), ("Naive CJ correction", "model", "D"), ("Model-based correction", "mb", "P"), ("PPO", "PPO", "o"), ("SAC ($3\\times10^5$ steps)", "SAC", "^"), ("SAC ($10^6$ steps)", "SAC1M", "v"),
               ("Exact optimum (DP oracle)", "DP", "o")]
-    offsets = [-0.3, -0.15, 0.0, 0.15, 0.3, 0.0]  # the oracle sits on the PPO row as an open ring
+    offsets = [-0.36, -0.24, -0.12, 0.0, 0.12, 0.24, 0.0]  # the oracle sits on the PPO row as an open ring
     for (lab, key, mk), off in zip(series, offsets):
         xs, ys, es = [], [], []
         for i, name in enumerate(order):
@@ -52,6 +52,11 @@ def main_figure():
                 r = rows["DP optimum (oracle)"]
             elif key == "model":
                 cands = [k for k in rows if k.startswith("CJ +")]
+                if not cands:
+                    continue
+                r = rows[cands[0]]
+            elif key == "mb":
+                cands = [k for k in rows if k.startswith("Model-based")]
                 if not cands:
                     continue
                 r = rows[cands[0]]

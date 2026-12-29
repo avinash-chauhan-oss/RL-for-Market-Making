@@ -8,3 +8,5 @@ paper/*.out
 paper/*.blg
 paper/*.bbl
 .DS_Store
+paper/*.fdb_latexmk
+paper/*.fls
