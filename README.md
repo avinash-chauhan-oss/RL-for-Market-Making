@@ -2,7 +2,7 @@
 
 Code, results and paper source for the preprint
 **"When Does Deep Reinforcement Learning Beat Closed-Form Market Making? Misspecification, Competition, and a Bitcoin Replay"**
-by Avinash Chauhan (IISER Thiruvananthapuram). The compiled paper is [`paper/main.pdf`](paper/main.pdf).
+by Avinash Chauhan (IISER Thiruvananthapuram). The compiled paper is [`paper/main.pdf`](paper/main.pdf), and the preprint is on [SSRN](https://ssrn.com/abstract=7765341).
 
 ## What the paper does
 
@@ -78,7 +78,8 @@ All scripts skip runs whose result file already exists, so they can be interrupt
   author = {Chauhan, Avinash},
   title  = {When Does Deep Reinforcement Learning Beat Closed-Form Market Making? Misspecification, Competition, and a Bitcoin Replay},
   year   = {2026},
-  note   = {Preprint}
+  note   = {SSRN preprint 7765341},
+  url    = {https://ssrn.com/abstract=7765341}
 }
 ```
 
